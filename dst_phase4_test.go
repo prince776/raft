@@ -73,6 +73,9 @@ func TestDSTPhase4(t *testing.T) {
 		if os.Getenv("DST_PHASE4_PLAIN_ONLY") == "1" {
 			arms = arms[:1]
 		}
+		if v, err := strconv.ParseFloat(os.Getenv("DST_PHASE4_FRESH"), 64); err == nil {
+			o.ExploreFresh = v // the share of guided runs that are fresh seeds (default 0.5)
+		}
 		if v, err := strconv.ParseFloat(os.Getenv("DST_PHASE4_STRIKE"), 64); err == nil {
 			o.ExploreStrike = v // the share of forks that strike (default 0.5)
 		}
