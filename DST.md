@@ -612,6 +612,27 @@ no crash in the run). Seeds 1 and 1001 pass with it.
 Matches upstream issue #744 and open PR #745 (2026-11-10), which syncs the
 snapshot directory before the rename (not the store's parents).
 
+
+### 6.20 A failed append after a log truncation leaves the follower's last index naming deleted entries: a panic (availability; a 2016 TODO, never filed)
+
+In `appendEntries`, a follower whose log conflicts with the leader's
+deletes the conflicting suffix (DeleteRange), then stores the leader's
+entries. If that store fails (here an fsync EIO), it returns, leaving
+`lastLog` at the old last index. Upstream's code says so: "TODO: leaving
+r.getLastLog() in the wrong state if there was a truncation above"
+(9c5c0a3, 2016). The next AppendEntries commits up to
+min(LeaderCommit, lastIndex), which names deleted entries, and
+`processLogs` panics: "log not found". Seed 11, every other fix on: n4
+clears 23-25, the append fails ("sync raft.log: input/output error"), then
+"failed to get log index=23" and the panic. No crash is involved, only kills
+and fsync errors.
+
+Fix switch `truncate-sets-last-log` (in knownFixes): after a successful
+DeleteRange, set lastLog to the entry before the suffix (its term from the
+entry before it in the request, or PrevLogTerm). 300 plain seeds: 1 failing
+with it off (seed 11), 0 with every fix on. These are the "log not found"
+panics phase 4's runs counted but couldn't attribute (10c).
+
 ## 7. The bug benchmark
 
 `dstbench.json`: bugs behind switches (`bug(name)` in `dstbugs*.go`, only
@@ -1127,9 +1148,9 @@ Reading:
   state space, and these bugs, depend on those; only fresh seeds vary them.
 - Cost: all signals 4x plain's CPU (recording interleaving pairs: a stack
   walk per scheduling point); states only 1.1-2x.
-- "log not found" panics in A (1-6 per 500, both arms) aren't attributed to
-  one bug yet; every phase 3 single-bug cell missed them, so they may need
-  two fixes off. Todo.
+- "log not found" panics in A (1-6 per 500, both arms) weren't attributed
+  then; they are 6.20 (a failed append after a truncation), found with
+  every other fix on.
 
 **Second measurement** (Prince: don't overexplore one root; 500 may be too
 few). go-dst-kit c020e49: half the runs fresh, a root forked at most 8

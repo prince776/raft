@@ -1791,6 +1791,17 @@ func (r *Raft) appendEntriesOn(rpc RPC, a *AppendEntriesRequest, heartbeat bool)
 					r.logger.Error("failed to clear log suffix", "error", err)
 					return
 				}
+				if dstbugs.Fix("truncate-sets-last-log") {
+					// DST 6.20: the suffix is gone, so the last log is now the
+					// entry before it, whatever happens to the append below
+					// (on a failed append, the old last index named entries
+					// no longer stored: committing up to it panics).
+					prevTerm := a.PrevLogTerm
+					if i > 0 {
+						prevTerm = a.Entries[i-1].Term
+					}
+					r.setLastLog(entry.Index-1, prevTerm)
+				}
 				if entry.Index <= r.configurations.latestIndex {
 					r.setLatestConfiguration(r.configurations.committed, r.configurations.committedIndex)
 				}

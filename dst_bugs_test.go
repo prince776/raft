@@ -346,7 +346,7 @@ func setSwitches(names string) {
 	os.Setenv("DSTFIX", strings.Join(fixes, ","))
 }
 
-const knownFixes = "candidate-check-unless-ahead,bootstrap-log-first,snapshot-boundary-fix,snapshot-fallback-needs-log,heartbeat-on-main-thread,transfer-send-stoppable,pipeline-close-on-abort,snapshot-install-rule7,config-only-if-stored,snapshot-dir-synced"
+const knownFixes = "candidate-check-unless-ahead,bootstrap-log-first,snapshot-boundary-fix,snapshot-fallback-needs-log,heartbeat-on-main-thread,transfer-send-stoppable,pipeline-close-on-abort,snapshot-install-rule7,config-only-if-stored,snapshot-dir-synced,truncate-sets-last-log"
 
 // TestDSTMembershipFixed: the membership sweep with servers lost for good
 // and replaced, with the proposed fixes on. Correct raft stalls on some
