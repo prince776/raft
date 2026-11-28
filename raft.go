@@ -283,11 +283,15 @@ func (r *Raft) runFollower() {
 				} else {
 					metrics.IncrCounter([]string{"raft", "transition", "heartbeat_timeout"}, 1)
 					// DST 6.21: while a change is uncommitted, a voter of the
-					// committed configuration may still campaign. A voter that
-					// the pending change removes may hold the only copy of it;
-					// if it won't run and denies everyone else (their logs are
-					// behind), no leader is ever elected.
-					removedPending := dstbugs.Fix("removed-voter-campaigns") &&
+					// committed configuration may still campaign, with pre-vote
+					// on. A voter that the pending change removes may hold the
+					// only copy of it; if it won't run and denies everyone else
+					// (their logs are behind), no leader is ever elected. Only
+					// with pre-vote: a removed server that never learned its
+					// removal committed has a stale log, so its pre-votes are
+					// refused and it raises no terms; without pre-vote its
+					// elections would depose every leader for good (seed 898).
+					removedPending := dstbugs.Fix("removed-voter-campaigns") && !r.preVoteDisabled &&
 						r.configurations.latestIndex != r.configurations.committedIndex &&
 						hasVote(r.configurations.committed, r.localID)
 					if hasVote(r.configurations.latest, r.localID) || removedPending || (dstbugs.Bug("nonvoter-can-lead") && inConfiguration(r.configurations.latest, r.localID)) {

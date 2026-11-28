@@ -656,6 +656,17 @@ are elected" now accepts such a leader (a voter of the committed
 configuration with a change pending) and still fails on a nonvoter: the
 nonvoter-can-lead plant is caught in 4 of 1000 plain seeds.
 
+The first version of the fix let such a voter campaign whatever the
+pre-vote setting, and that brought back the hazard upstream's rule guards
+against (Raft dissertation 4.2.3): a server removed long ago, which never
+learned its removal committed, campaigned forever with rising terms and
+deposed every leader (plain seed 898, pre-vote off: no leader for good,
+with every fix on). The fix now applies only with pre-vote on: the removed
+server's stale log gets its pre-votes refused and it raises no terms,
+while 6.21's n5, whose log is the newest, wins its pre-vote. With pre-vote
+off, 6.21's hazard stays (as upstream). 1000 plain seeds with every fix:
+0 failing.
+
 Found only by guided exploration (go-dst-kit main 0c72e38 and later): a
 fork at an abstract state (9163/@7043:8876064671207717275), from first seed
 9001, every other fix on. 0 of 300 plain seeds with the fix off; 0 of 300
@@ -1331,6 +1342,16 @@ and the new bug. Seed 5001's cells ended at run 320 on an inconclusive
 linearizability search (now a coverage marker, not a failure). Two of the
 earlier all-fix failures were the strike-in-recovery bug (a8f7398); a
 third was a check that ignored disk stalls (now allowed for).
+
+
+**Seventh measurement: the fresh share** (0.5 against 0.75; rosedb's
+rarest plants leaned to 0.75: 5 wins and 3 losses against plain, against
+4 and 5). Raft, one base, every arm stopping at its first failure. Medium
+bugs, 12 cells, runs to the first finds (600 when none): plain 4625 (8
+finds), guided 0.5 5035 (7), guided 0.75 4691 (8). Hard bugs, 10 cells:
+guided 0.5 made both fork finds (6.21 at run 742, 6.14 at 424), 0.75
+none. 0.75 suits bugs fresh seeds find, 0.5 the ones only forks do; the
+default stays 0.5.
 
 ## 11. How to run
 
