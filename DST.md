@@ -1231,6 +1231,28 @@ budget on forks. Plain swarm is the stronger hunter on these bugs, which
 agrees with Borgarelli et al. (random 11 bugs, RL 10) and with
 FoundationDB's and TigerBeetle's choice of volume, swarm and strong checks.
 
+
+**Fifth measurement: runs to the first find, on a clean base**
+(go-dst-kit 021d215 and later: strike forks keep their parent's prefix;
+before it, strike forks, half of all forks, diverged from the start; raft
+with 6.19 and 6.20 fixed, 0 of 300 plain seeds failing with every fix on).
+Three bugs plain finds at about 1 in 170 to 1 in 700, 4 first seeds each,
+each arm stopping at its first failure (600 when none in 600):
+
+| arm | nonvoter-can-lead | config-only-if-stored off | two-changes-in-flight | total |
+|---|---|---|---|---|
+| plain | 7, 123, 14, 48 | 215, 420, 75, 84 | 246, 169, none, none | 2601 |
+| guided, markers+states+progress | 7, 201, 14, 59 | 405, 99, 133, 142 | 479, 292, none, 244 | 2675 |
+| guided, progress only | 7, 201, 14, 59 | 215, 416, 228, 37 | none, none, 117, none | 3094 |
+
+A tie. Most guided finds are the fresh seed plain finds, later (half the
+runs are fresh). Forks do find these bugs, about as often per run as
+fresh seeds: with progress only, all four config-only-if-stored finds and
+one two-changes-in-flight find (where plain found none in 600) were forks,
+three of them strikes, drawn for "largest commit lag", "term spread" and
+"ms without a leader". For bugs fresh seeds reach at 1 in 200, forking
+buys nothing: guidance has to pay where fresh seeds almost never fail.
+
 ## 11. How to run
 
 The fork builds against a local go-dst-kit through a `go.work` (not
