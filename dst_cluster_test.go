@@ -14,6 +14,7 @@ package raft
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"strings"
 	"syscall"
@@ -136,14 +137,15 @@ type dstScenario struct{ noSync, splitBatches, naiveReadIndex bool }
 
 // simCluster is a simulated cluster: its nodes, and what runs on them.
 type simCluster struct {
-	stress stress // progressChecks' state
-	h      *dsttest.Harness
-	spec   clusterSpec
-	nodes  []*dstNode // the bootstrapped voters first, then the spares
-	kv     *kvWorkload
-	op     *operator  // nil unless spec.operator
-	knobs  *raftKnobs // the drawn configuration (nil unless spec.drawConfig)
-	inv    *invariants
+	logMarks hclog.Logger // DST_LOGMARKS: raft's log templates as markers (logMarker)
+	stress   stress       // progressChecks' state
+	h        *dsttest.Harness
+	spec     clusterSpec
+	nodes    []*dstNode // the bootstrapped voters first, then the spares
+	kv       *kvWorkload
+	op       *operator  // nil unless spec.operator
+	knobs    *raftKnobs // the drawn configuration (nil unless spec.drawConfig)
+	inv      *invariants
 	// recover: servers an operator recovers by hand at their next boot
 	// (RecoverCluster, as peers.json in Consul), with that configuration.
 	recover map[string]Configuration
@@ -250,7 +252,10 @@ func newCluster(h *dsttest.Harness, spec clusterSpec) *simCluster {
 	h.OnPanic(func(v any) bool { return diskError(fmt.Errorf("%v", v)) })
 	c.inv = newInvariants()
 	h.State(c.abstractState) // guided exploration's abstract state (dst_state_test.go)
-	c.progressChecks(h)      // and its progress quantities
+	if os.Getenv("DST_LOGMARKS") != "" {
+		c.logMarks = newLogMarker(h)
+	}
+	c.progressChecks(h) // and its progress quantities
 	c.checks()
 	if !spec.noWhiteBox {
 		c.invariantChecks()
@@ -305,6 +310,9 @@ func (c *simCluster) boot(nd *dstNode, w *dst.World, initial []Server) {
 		return
 	}
 	conf := dstConfig(w, nd.name)
+	if c.logMarks != nil {
+		conf.Logger = c.logMarks.Named(nd.name)
+	}
 	if c.spec.preVoteOff {
 		conf.PreVoteDisabled = true
 	}
@@ -487,4 +495,23 @@ func (k *dstSnapshotSink) Close() error {
 // covers reports whether the node's latest snapshot includes index.
 func (s *dstSnapshots) covers(index uint64) bool {
 	return s != nil && s.latest >= index
+}
+
+// logMarker turns raft's own log messages into Sometimes markers, one per
+// level and message template (hclog's msg is the constant part; its
+// key-value arguments are dropped): guided exploration then forks just
+// after a run first logged something rare (Antithesis: paths with rare log
+// messages get explored more). Nothing is formatted or written.
+type logMarker struct{ h *dsttest.Harness }
+
+func newLogMarker(h *dsttest.Harness) hclog.Logger {
+	l := hclog.NewInterceptLogger(&hclog.LoggerOptions{Level: hclog.Off, Output: io.Discard})
+	l.RegisterSink(logMarker{h})
+	return l
+}
+
+func (m logMarker) Accept(_ string, level hclog.Level, msg string, _ ...interface{}) {
+	if level >= hclog.Info {
+		m.h.Sometimes("log: " + level.String() + " " + msg)
+	}
 }

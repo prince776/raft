@@ -50,13 +50,21 @@ func TestDSTPhase4(t *testing.T) {
 		{"A (upstream raft)", "strict-checks"},
 		{"B (every fix on)", knownFixes},
 	}
+	// DST_PHASE4_CELLS: instead, each named bug alone (phase 3's cells:
+	// a plant, or fix-off:F), through the same combined sweep.
+	if v := os.Getenv("DST_PHASE4_CELLS"); v != "" {
+		benches = benches[:0]
+		for _, c := range strings.Split(v, ",") {
+			benches = append(benches, struct{ name, switches string }{c, phase3Switches(c)})
+		}
+	}
 	for _, b := range benches {
 		if pick := os.Getenv("DST_PHASE4_BENCH"); pick != "" && !strings.HasPrefix(b.name, pick) {
 			continue
 		}
 		setSwitches(b.switches)
 		o := dsttest.Options{Faults: phase3Faults, FaultPhase: 10 * time.Second, RecoveryPhase: 10 * time.Second,
-			FirstSeed: first, Seeds: n, Explore: n, KeepGoing: true, DeterminismChecks: -1}
+			FirstSeed: first, Seeds: n, Explore: n, KeepGoing: os.Getenv("DST_PHASE4_STOP") != "1", DeterminismChecks: -1}
 		arms := []string{"plain", "guided"}
 		if os.Getenv("DST_PHASE4_GUIDED_ONLY") == "1" {
 			arms = arms[1:]
@@ -84,6 +92,16 @@ func TestDSTPhase4(t *testing.T) {
 					depth += k
 					perRoot[r.Path.Seed]++
 				}
+			}
+			if os.Getenv("DST_PHASE4_LOGS") != "" {
+				var logs []string
+				for k, v := range rep.Coverage {
+					if strings.HasPrefix(k, "log: ") {
+						logs = append(logs, fmt.Sprintf("%6d %s", v, k))
+					}
+				}
+				sort.Strings(logs)
+				t.Logf("    %d distinct log templates:\n%s", len(logs), strings.Join(logs, "\n"))
 			}
 			most := 0
 			for _, n := range perRoot {
