@@ -58,8 +58,13 @@ func (c *simCluster) checks() {
 				continue
 			}
 			elected[nd.name] = term
-			if !hasVote(nd.raft.configurations.latest, nd.id()) {
-				return fmt.Errorf("%s leads term %d but isn't a voter in its configuration %v", nd.name, term, nd.raft.configurations.latest.Servers)
+			// A voter of the committed configuration may lead while a
+			// change removing it is pending (Raft's removed leader, DST
+			// 6.21); a nonvoter, or a server in neither, may not.
+			cs := nd.raft.configurations
+			pendingRemoval := cs.latestIndex != cs.committedIndex && hasVote(cs.committed, nd.id())
+			if !hasVote(cs.latest, nd.id()) && !pendingRemoval {
+				return fmt.Errorf("%s leads term %d but isn't a voter in its configuration %v", nd.name, term, cs.latest.Servers)
 			}
 		}
 		return nil

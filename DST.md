@@ -633,6 +633,36 @@ entry before it in the request, or PrevLogTerm). 300 plain seeds: 1 failing
 with it off (seed 11), 0 with every fix on. These are the "log not found"
 panics phase 4's runs counted but couldn't attribute (10c).
 
+
+### 6.21 A voter that a pending change removes holds the only copy of it and won't run: no leader, ever (liveness; relates to open upstream #635)
+
+Leader n1 adds n5 as a voter, then removes it (RemoveServer); the removal
+reaches n5 alone, and n1 is lost for good. Now n5 has the longest log
+(22: the change, uncommitted) but its latest configuration excludes it, so
+`runFollower` won't let it campaign ("not part of a stable configuration
+or a non-voter"). The others (n0 at 20, n2 far behind) can't win: with
+four voters in the committed configuration they need n5's vote, which the
+election restriction denies (their logs are behind). No leader is elected
+for good; the cluster's write availability is gone.
+
+Raft's own rule covers the removed server: a leader that the pending
+configuration removes keeps leading until it commits. Fix switch
+`removed-voter-campaigns` (in knownFixes): while a change is uncommitted,
+a voter of the committed configuration may campaign; its votes are still
+counted by its latest configuration, so single-server changes' overlapping
+majorities keep one leader per term. n5 then wins term 3 with n0's and n2's
+votes, commits its own removal and steps down. The harness's "only voters
+are elected" now accepts such a leader (a voter of the committed
+configuration with a change pending) and still fails on a nonvoter: the
+nonvoter-can-lead plant is caught in 4 of 1000 plain seeds.
+
+Found only by guided exploration (go-dst-kit main 0c72e38 and later): a
+fork at an abstract state (9163/@7043:8876064671207717275), from first seed
+9001, every other fix on. 0 of 300 plain seeds with the fix off; 0 of 300
+with every fix on. Upstream #635 (open, 2025) asks whether exactly this
+branch of runFollower should use the old configuration; it names no
+failure.
+
 ## 7. The bug benchmark
 
 `dstbench.json`: bugs behind switches (`bug(name)` in `dstbugs*.go`, only
