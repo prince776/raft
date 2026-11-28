@@ -70,8 +70,6 @@ def in_func(name, world):
         return s[:i] + s[i:j].replace('__w', world) + s[j:]
     return f
 
-edit('inmem_transport.go', in_func('newInmemPipeline', 'trans.w'))
-edit('net_transport.go', in_func('newNetPipeline', 'trans.w'))
 
 # Transports: the World from the config (network), or the real one.
 def inmem(s):

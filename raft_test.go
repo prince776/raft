@@ -2721,35 +2721,25 @@ func TestRaft_LeadershipTransferWithWrites(t *testing.T) {
 	realworld.Default().Go(func() {
 		defer wg.Done()
 		for {
-			{
-				var sel7 int
-				dst.Select(realworld.Default(),
-					dst.OnRecv(doneCh, func(_ struct{}, _ bool) { sel7 = 1 }),
-					dst.Default(func() { sel7 = 2 }),
-				)
-				switch sel7 {
-				case 1:
+			if _, _, got := doneCh.TryRecv(); got {
+				return
+			} else {
+				future := leader.Apply([]byte("test"), 0)
+				switch err := future.Error(); {
+				case errors.Is(err, ErrRaftShutdown):
 					return
-				case 2:
-					future := leader.Apply([]byte("test"), 0)
-					switch err := future.Error(); {
-					case errors.Is(err, ErrRaftShutdown):
-						return
-					case errors.Is(err, ErrNotLeader):
-						leader = c.Leader()
-					case errors.Is(err, ErrLeadershipTransferInProgress):
-						continue
-					case errors.Is(err, ErrLeadershipLost):
-						continue
-					case err == nil:
-						writes++
-					default:
-						writerErr = err
-					}
-					realworld.Default().Sleep(time.Millisecond)
+				case errors.Is(err, ErrNotLeader):
+					leader = c.Leader()
+				case errors.Is(err, ErrLeadershipTransferInProgress):
+					continue
+				case errors.Is(err, ErrLeadershipLost):
+					continue
+				case err == nil:
+					writes++
 				default:
-					panic("dstmigrate: no select case ran")
+					writerErr = err
 				}
+				realworld.Default().Sleep(time.Millisecond)
 			}
 		}
 	})
@@ -3410,7 +3400,7 @@ func waitForState(follower *Raft, state RaftState) {
 	count := 0
 	for follower.getState() != state && count < 1000 {
 		count++
-		realworld.Default().Sleep(1 * time.Millisecond)
+		follower.w.Sleep(1 * time.Millisecond)
 	}
 }
 
@@ -3422,7 +3412,7 @@ func waitForLeader(c *cluster) error {
 			return nil
 		}
 		count++
-		realworld.Default().Sleep(50 * time.Millisecond)
+		c.w.Sleep(50 * time.Millisecond)
 	}
 	return errors.New("no leader elected")
 }

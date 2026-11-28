@@ -393,20 +393,10 @@ func (n *NetworkTransport) LocalAddr() ServerAddress {
 
 // IsShutdown is used to check if the transport is shutdown.
 func (n *NetworkTransport) IsShutdown() bool {
-	{
-		var sel1 int
-		dst.Select(n.w,
-			dst.OnRecv(n.shutdownCh, func(_ struct{}, _ bool) { sel1 = 1 }),
-			dst.Default(func() { sel1 = 2 }),
-		)
-		switch sel1 {
-		case 1:
-			return true
-		case 2:
-			return false
-		default:
-			panic("dstmigrate: no select case ran")
-		}
+	if _, _, got := n.shutdownCh.TryRecv(); got {
+		return true
+	} else {
+		return false
 	}
 }
 
@@ -630,12 +620,12 @@ func (n *NetworkTransport) listen() {
 			}
 
 			{
-				var sel2 int
+				var sel1 int
 				dst.Select(n.w,
-					dst.OnRecv(n.shutdownCh, func(_ struct{}, _ bool) { sel2 = 1 }),
-					dst.OnRecv(n.w.After(loopDelay), func(_ time.Time, _ bool) { sel2 = 2 }),
+					dst.OnRecv(n.shutdownCh, func(_ struct{}, _ bool) { sel1 = 1 }),
+					dst.OnRecv(n.w.After(loopDelay), func(_ time.Time, _ bool) { sel1 = 2 }),
 				)
-				switch sel2 {
+				switch sel1 {
 				case 1:
 					return
 				case 2:
@@ -674,12 +664,12 @@ func (n *NetworkTransport) handleConn(connCtx context.Context, conn net.Conn) {
 
 	for {
 		{
-			var sel3 int
+			var sel2 int
 			dst.Select(n.w,
-				dst.OnDone(connCtx, func() { sel3 = 1 }),
-				dst.Default(func() { sel3 = 2 }),
+				dst.OnDone(connCtx, func() { sel2 = 1 }),
+				dst.Default(func() { sel2 = 2 }),
 			)
-			switch sel3 {
+			switch sel2 {
 			case 1:
 				n.logger.Debug("stream layer is closed")
 				return
@@ -801,12 +791,12 @@ func (n *NetworkTransport) handleCommand(r *bufio.Reader, dec *codec.Decoder, en
 
 	// Dispatch the RPC
 	{
-		var sel4 int
+		var sel3 int
 		dst.Select(n.w,
-			dst.OnSend(n.consumeCh, rpc, func() { sel4 = 1 }),
-			dst.OnRecv(n.shutdownCh, func(_ struct{}, _ bool) { sel4 = 2 }),
+			dst.OnSend(n.consumeCh, rpc, func() { sel3 = 1 }),
+			dst.OnRecv(n.shutdownCh, func(_ struct{}, _ bool) { sel3 = 2 }),
 		)
-		switch sel4 {
+		switch sel3 {
 		case 1:
 		case 2:
 			return ErrTransportShutdown
@@ -821,15 +811,15 @@ RESP:
 	metrics.MeasureSinceWithLabels([]string{"raft", "net", "rpcEnqueue"}, processStart, labels)
 	respWaitStart := n.w.Now()
 	{
-		var sel5 int
-		var sel5v1 RPCResponse
+		var sel4 int
+		var sel4v1 RPCResponse
 		dst.Select(n.w,
-			dst.OnRecv(respCh, func(v RPCResponse, _ bool) { sel5 = 1; sel5v1 = v }),
-			dst.OnRecv(n.shutdownCh, func(_ struct{}, _ bool) { sel5 = 2 }),
+			dst.OnRecv(respCh, func(v RPCResponse, _ bool) { sel4 = 1; sel4v1 = v }),
+			dst.OnRecv(n.shutdownCh, func(_ struct{}, _ bool) { sel4 = 2 }),
 		)
-		switch sel5 {
+		switch sel4 {
 		case 1:
-			resp := sel5v1
+			resp := sel4v1
 			defer metrics.MeasureSinceWithLabels([]string{"raft", "net", "rpcRespond"}, respWaitStart, labels)
 			// Send the error first
 			respErr := ""
@@ -929,15 +919,15 @@ func (n *netPipeline) decodeResponses() {
 	timeout := n.trans.timeout
 	for {
 		{
-			var sel6 int
-			var sel6v1 *appendFuture
+			var sel5 int
+			var sel5v1 *appendFuture
 			dst.Select(n.trans.w,
-				dst.OnRecv(n.inprogressCh, func(v *appendFuture, _ bool) { sel6 = 1; sel6v1 = v }),
-				dst.OnRecv(n.shutdownCh, func(_ struct{}, _ bool) { sel6 = 2 }),
+				dst.OnRecv(n.inprogressCh, func(v *appendFuture, _ bool) { sel5 = 1; sel5v1 = v }),
+				dst.OnRecv(n.shutdownCh, func(_ struct{}, _ bool) { sel5 = 2 }),
 			)
-			switch sel6 {
+			switch sel5 {
 			case 1:
-				future := sel6v1
+				future := sel5v1
 				if timeout > 0 {
 					_ = n.conn.conn.SetReadDeadline(n.trans.w.Now().Add(timeout))
 				}
@@ -945,12 +935,12 @@ func (n *netPipeline) decodeResponses() {
 				_, err := decodeResponse(n.conn, future.resp)
 				future.respond(err)
 				{
-					var sel7 int
+					var sel6 int
 					dst.Select(n.trans.w,
-						dst.OnSend[AppendFuture](n.doneCh, future, func() { sel7 = 1 }),
-						dst.OnRecv(n.shutdownCh, func(_ struct{}, _ bool) { sel7 = 2 }),
+						dst.OnSend[AppendFuture](n.doneCh, future, func() { sel6 = 1 }),
+						dst.OnRecv(n.shutdownCh, func(_ struct{}, _ bool) { sel6 = 2 }),
 					)
-					switch sel7 {
+					switch sel6 {
 					case 1:
 					case 2:
 						return
@@ -990,12 +980,12 @@ func (n *netPipeline) AppendEntries(args *AppendEntriesRequest, resp *AppendEntr
 	// Hand-off for decoding, this can also cause back-pressure
 	// to prevent too many inflight requests
 	{
-		var sel8 int
+		var sel7 int
 		dst.Select(n.trans.w,
-			dst.OnSend(n.inprogressCh, future, func() { sel8 = 1 }),
-			dst.OnRecv(n.shutdownCh, func(_ struct{}, _ bool) { sel8 = 2 }),
+			dst.OnSend(n.inprogressCh, future, func() { sel7 = 1 }),
+			dst.OnRecv(n.shutdownCh, func(_ struct{}, _ bool) { sel7 = 2 }),
 		)
-		switch sel8 {
+		switch sel7 {
 		case 1:
 			return future, nil
 		case 2:

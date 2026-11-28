@@ -145,43 +145,18 @@ func TestOverrideNotifyBool(t *testing.T) {
 	ch := dst.MakeChan[bool](realworld.Default(), 1)
 
 	// sanity check - buffered channel don't have any values
-	{
-		var sel2 int
-		var sel2v1 bool
-		dst.Select(realworld.Default(),
-			dst.OnRecv(ch, func(v bool, _ bool) { sel2 = 1; sel2v1 = v }),
-			dst.Default(func() { sel2 = 2 }),
-		)
-		switch sel2 {
-		case 1:
-			v := sel2v1
-			t.Fatalf("unexpected receive: %v", v)
-		case 2:
-		default:
-			panic("dstmigrate: no select case ran")
-		}
+	if v, _, got := ch.TryRecv(); got {
+		t.Fatalf("unexpected receive: %v", v)
 	}
 
 	// simple case of a single push
 	overrideNotifyBool(ch, false)
-	{
-		var sel3 int
-		var sel3v1 bool
-		dst.Select(realworld.Default(),
-			dst.OnRecv(ch, func(v bool, _ bool) { sel3 = 1; sel3v1 = v }),
-			dst.Default(func() { sel3 = 2 }),
-		)
-		switch sel3 {
-		case 1:
-			v := sel3v1
-			if v != false {
-				t.Fatalf("expected false but got %v", v)
-			}
-		case 2:
-			t.Fatalf("expected a value but is not ready")
-		default:
-			panic("dstmigrate: no select case ran")
+	if v, _, got := ch.TryRecv(); got {
+		if v != false {
+			t.Fatalf("expected false but got %v", v)
 		}
+	} else {
+		t.Fatalf("expected a value but is not ready")
 	}
 
 	// assert that function never blocks and only last item is received
@@ -191,41 +166,16 @@ func TestOverrideNotifyBool(t *testing.T) {
 	overrideNotifyBool(ch, false)
 	overrideNotifyBool(ch, true)
 
-	{
-		var sel4 int
-		var sel4v1 bool
-		dst.Select(realworld.Default(),
-			dst.OnRecv(ch, func(v bool, _ bool) { sel4 = 1; sel4v1 = v }),
-			dst.Default(func() { sel4 = 2 }),
-		)
-		switch sel4 {
-		case 1:
-			v := sel4v1
-			if v != true {
-				t.Fatalf("expected true but got %v", v)
-			}
-		case 2:
-			t.Fatalf("expected a value but is not ready")
-		default:
-			panic("dstmigrate: no select case ran")
+	if v, _, got := ch.TryRecv(); got {
+		if v != true {
+			t.Fatalf("expected true but got %v", v)
 		}
+	} else {
+		t.Fatalf("expected a value but is not ready")
 	}
 
 	// no further value is available
-	{
-		var sel5 int
-		var sel5v1 bool
-		dst.Select(realworld.Default(),
-			dst.OnRecv(ch, func(v bool, _ bool) { sel5 = 1; sel5v1 = v }),
-			dst.Default(func() { sel5 = 2 }),
-		)
-		switch sel5 {
-		case 1:
-			v := sel5v1
-			t.Fatalf("unexpected receive: %v", v)
-		case 2:
-		default:
-			panic("dstmigrate: no select case ran")
-		}
+	if v, _, got := ch.TryRecv(); got {
+		t.Fatalf("unexpected receive: %v", v)
 	}
 }

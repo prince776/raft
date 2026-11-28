@@ -140,20 +140,10 @@ func (r *Raft) observe(o interface{}) {
 			or.channel.Send(ob)
 			atomic.AddUint64(&or.numObserved, 1)
 		} else {
-			{
-				var sel1 int
-				dst.Select(r.w,
-					dst.OnSend(or.channel, ob, func() { sel1 = 1 }),
-					dst.Default(func() { sel1 = 2 }),
-				)
-				switch sel1 {
-				case 1:
-					atomic.AddUint64(&or.numObserved, 1)
-				case 2:
-					atomic.AddUint64(&or.numDropped, 1)
-				default:
-					panic("dstmigrate: no select case ran")
-				}
+			if or.channel.TrySend(ob) {
+				atomic.AddUint64(&or.numObserved, 1)
+			} else {
+				atomic.AddUint64(&or.numDropped, 1)
 			}
 		}
 	}

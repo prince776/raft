@@ -148,21 +148,10 @@ func (r *Raft) requestConfigChange(req configurationChangeRequest, timeout time.
 func (r *Raft) run() {
 	for {
 		// Check if we are doing a shutdown
-		{
-			var sel2 int
-			dst.Select(r.w,
-				dst.OnRecv(r.shutdownCh, func(_ struct{}, _ bool) { sel2 = 1 }),
-				dst.Default(func() { sel2 = 2 }),
-			)
-			switch sel2 {
-			case 1:
-				// Clear the leader to prevent forwarding
-				r.setLeader("", "")
-				return
-			case 2:
-			default:
-				panic("dstmigrate: no select case ran")
-			}
+		if _, _, got := r.shutdownCh.TryRecv(); got {
+			// Clear the leader to prevent forwarding
+			r.setLeader("", "")
+			return
 		}
 
 		switch r.getState() {
@@ -188,73 +177,73 @@ func (r *Raft) runFollower() {
 		r.mainThreadSaturation.sleeping()
 
 		{
-			var sel3 int
-			var sel3v1 RPC
-			var sel3v2 *configurationChangeFuture
-			var sel3v3 *logFuture
-			var sel3v4 *verifyFuture
-			var sel3v5 *userRestoreFuture
-			var sel3v6 *leadershipTransferFuture
-			var sel3v7 *configurationsFuture
-			var sel3v8 *bootstrapFuture
+			var sel2 int
+			var sel2v1 RPC
+			var sel2v2 *configurationChangeFuture
+			var sel2v3 *logFuture
+			var sel2v4 *verifyFuture
+			var sel2v5 *userRestoreFuture
+			var sel2v6 *leadershipTransferFuture
+			var sel2v7 *configurationsFuture
+			var sel2v8 *bootstrapFuture
 			dst.Select(r.w,
-				dst.OnRecv(r.rpcCh, func(v RPC, _ bool) { sel3 = 1; sel3v1 = v }),
-				dst.OnRecv(r.configurationChangeCh, func(v *configurationChangeFuture, _ bool) { sel3 = 2; sel3v2 = v }),
-				dst.OnRecv(r.applyCh, func(v *logFuture, _ bool) { sel3 = 3; sel3v3 = v }),
-				dst.OnRecv(r.verifyCh, func(v *verifyFuture, _ bool) { sel3 = 4; sel3v4 = v }),
-				dst.OnRecv(r.userRestoreCh, func(v *userRestoreFuture, _ bool) { sel3 = 5; sel3v5 = v }),
-				dst.OnRecv(r.leadershipTransferCh, func(v *leadershipTransferFuture, _ bool) { sel3 = 6; sel3v6 = v }),
-				dst.OnRecv(r.configurationsCh, func(v *configurationsFuture, _ bool) { sel3 = 7; sel3v7 = v }),
-				dst.OnRecv(r.bootstrapCh, func(v *bootstrapFuture, _ bool) { sel3 = 8; sel3v8 = v }),
-				dst.OnRecv(r.leaderNotifyCh, func(_ struct{}, _ bool) { sel3 = 9 }),
-				dst.OnRecv(r.followerNotifyCh, func(_ struct{}, _ bool) { sel3 = 10 }),
-				dst.OnRecv(heartbeatTimer, func(_ time.Time, _ bool) { sel3 = 11 }),
-				dst.OnRecv(r.shutdownCh, func(_ struct{}, _ bool) { sel3 = 12 }),
+				dst.OnRecv(r.rpcCh, func(v RPC, _ bool) { sel2 = 1; sel2v1 = v }),
+				dst.OnRecv(r.configurationChangeCh, func(v *configurationChangeFuture, _ bool) { sel2 = 2; sel2v2 = v }),
+				dst.OnRecv(r.applyCh, func(v *logFuture, _ bool) { sel2 = 3; sel2v3 = v }),
+				dst.OnRecv(r.verifyCh, func(v *verifyFuture, _ bool) { sel2 = 4; sel2v4 = v }),
+				dst.OnRecv(r.userRestoreCh, func(v *userRestoreFuture, _ bool) { sel2 = 5; sel2v5 = v }),
+				dst.OnRecv(r.leadershipTransferCh, func(v *leadershipTransferFuture, _ bool) { sel2 = 6; sel2v6 = v }),
+				dst.OnRecv(r.configurationsCh, func(v *configurationsFuture, _ bool) { sel2 = 7; sel2v7 = v }),
+				dst.OnRecv(r.bootstrapCh, func(v *bootstrapFuture, _ bool) { sel2 = 8; sel2v8 = v }),
+				dst.OnRecv(r.leaderNotifyCh, func(_ struct{}, _ bool) { sel2 = 9 }),
+				dst.OnRecv(r.followerNotifyCh, func(_ struct{}, _ bool) { sel2 = 10 }),
+				dst.OnRecv(heartbeatTimer, func(_ time.Time, _ bool) { sel2 = 11 }),
+				dst.OnRecv(r.shutdownCh, func(_ struct{}, _ bool) { sel2 = 12 }),
 			)
-			switch sel3 {
+			switch sel2 {
 			case 1:
-				rpc := sel3v1
+				rpc := sel2v1
 				r.mainThreadSaturation.working()
 				r.processRPC(rpc)
 
 			case 2:
-				c := sel3v2
+				c := sel2v2
 				r.mainThreadSaturation.working()
 				// Reject any operations since we are not the leader
 				c.respond(ErrNotLeader)
 
 			case 3:
-				a := sel3v3
+				a := sel2v3
 				r.mainThreadSaturation.working()
 				// Reject any operations since we are not the leader
 				a.respond(ErrNotLeader)
 
 			case 4:
-				v := sel3v4
+				v := sel2v4
 				r.mainThreadSaturation.working()
 				// Reject any operations since we are not the leader
 				v.respond(ErrNotLeader)
 
 			case 5:
-				ur := sel3v5
+				ur := sel2v5
 				r.mainThreadSaturation.working()
 				// Reject any restores since we are not the leader
 				ur.respond(ErrNotLeader)
 
 			case 6:
-				l := sel3v6
+				l := sel2v6
 				r.mainThreadSaturation.working()
 				// Reject any operations since we are not the leader
 				l.respond(ErrNotLeader)
 
 			case 7:
-				c := sel3v7
+				c := sel2v7
 				r.mainThreadSaturation.working()
 				c.configurations = r.configurations.Clone()
 				c.respond(nil)
 
 			case 8:
-				b := sel3v8
+				b := sel2v8
 				r.mainThreadSaturation.working()
 				b.respond(r.liveBootstrap(b.configuration))
 
@@ -377,40 +366,40 @@ func (r *Raft) runCandidate() {
 		r.mainThreadSaturation.sleeping()
 
 		{
-			var sel4 int
-			var sel4v1 RPC
-			var sel4v2 *preVoteResult
-			var sel4v3 *voteResult
-			var sel4v4 *configurationChangeFuture
-			var sel4v5 *logFuture
-			var sel4v6 *verifyFuture
-			var sel4v7 *userRestoreFuture
-			var sel4v8 *leadershipTransferFuture
-			var sel4v9 *configurationsFuture
-			var sel4v10 *bootstrapFuture
+			var sel3 int
+			var sel3v1 RPC
+			var sel3v2 *preVoteResult
+			var sel3v3 *voteResult
+			var sel3v4 *configurationChangeFuture
+			var sel3v5 *logFuture
+			var sel3v6 *verifyFuture
+			var sel3v7 *userRestoreFuture
+			var sel3v8 *leadershipTransferFuture
+			var sel3v9 *configurationsFuture
+			var sel3v10 *bootstrapFuture
 			dst.Select(r.w,
-				dst.OnRecv(r.rpcCh, func(v RPC, _ bool) { sel4 = 1; sel4v1 = v }),
-				dst.OnRecv(prevoteCh, func(v *preVoteResult, _ bool) { sel4 = 2; sel4v2 = v }),
-				dst.OnRecv(voteCh, func(v *voteResult, _ bool) { sel4 = 3; sel4v3 = v }),
-				dst.OnRecv(r.configurationChangeCh, func(v *configurationChangeFuture, _ bool) { sel4 = 4; sel4v4 = v }),
-				dst.OnRecv(r.applyCh, func(v *logFuture, _ bool) { sel4 = 5; sel4v5 = v }),
-				dst.OnRecv(r.verifyCh, func(v *verifyFuture, _ bool) { sel4 = 6; sel4v6 = v }),
-				dst.OnRecv(r.userRestoreCh, func(v *userRestoreFuture, _ bool) { sel4 = 7; sel4v7 = v }),
-				dst.OnRecv(r.leadershipTransferCh, func(v *leadershipTransferFuture, _ bool) { sel4 = 8; sel4v8 = v }),
-				dst.OnRecv(r.configurationsCh, func(v *configurationsFuture, _ bool) { sel4 = 9; sel4v9 = v }),
-				dst.OnRecv(r.bootstrapCh, func(v *bootstrapFuture, _ bool) { sel4 = 10; sel4v10 = v }),
-				dst.OnRecv(r.leaderNotifyCh, func(_ struct{}, _ bool) { sel4 = 11 }),
-				dst.OnRecv(r.followerNotifyCh, func(_ struct{}, _ bool) { sel4 = 12 }),
-				dst.OnRecv(electionTimer, func(_ time.Time, _ bool) { sel4 = 13 }),
-				dst.OnRecv(r.shutdownCh, func(_ struct{}, _ bool) { sel4 = 14 }),
+				dst.OnRecv(r.rpcCh, func(v RPC, _ bool) { sel3 = 1; sel3v1 = v }),
+				dst.OnRecv(prevoteCh, func(v *preVoteResult, _ bool) { sel3 = 2; sel3v2 = v }),
+				dst.OnRecv(voteCh, func(v *voteResult, _ bool) { sel3 = 3; sel3v3 = v }),
+				dst.OnRecv(r.configurationChangeCh, func(v *configurationChangeFuture, _ bool) { sel3 = 4; sel3v4 = v }),
+				dst.OnRecv(r.applyCh, func(v *logFuture, _ bool) { sel3 = 5; sel3v5 = v }),
+				dst.OnRecv(r.verifyCh, func(v *verifyFuture, _ bool) { sel3 = 6; sel3v6 = v }),
+				dst.OnRecv(r.userRestoreCh, func(v *userRestoreFuture, _ bool) { sel3 = 7; sel3v7 = v }),
+				dst.OnRecv(r.leadershipTransferCh, func(v *leadershipTransferFuture, _ bool) { sel3 = 8; sel3v8 = v }),
+				dst.OnRecv(r.configurationsCh, func(v *configurationsFuture, _ bool) { sel3 = 9; sel3v9 = v }),
+				dst.OnRecv(r.bootstrapCh, func(v *bootstrapFuture, _ bool) { sel3 = 10; sel3v10 = v }),
+				dst.OnRecv(r.leaderNotifyCh, func(_ struct{}, _ bool) { sel3 = 11 }),
+				dst.OnRecv(r.followerNotifyCh, func(_ struct{}, _ bool) { sel3 = 12 }),
+				dst.OnRecv(electionTimer, func(_ time.Time, _ bool) { sel3 = 13 }),
+				dst.OnRecv(r.shutdownCh, func(_ struct{}, _ bool) { sel3 = 14 }),
 			)
-			switch sel4 {
+			switch sel3 {
 			case 1:
-				rpc := sel4v1
+				rpc := sel3v1
 				r.mainThreadSaturation.working()
 				r.processRPC(rpc)
 			case 2:
-				preVote := sel4v2
+				preVote := sel3v2
 				// This a pre-vote case it should trigger a "real" election if the pre-vote is won.
 				r.mainThreadSaturation.working()
 				r.logger.Debug("pre-vote received", "from", preVote.voterID, "term", preVote.Term, "tally", preVoteGrantedVotes)
@@ -448,7 +437,7 @@ func (r *Raft) runCandidate() {
 						"tally", preVoteGrantedVotes, "refused", preVoteRefusedVotes, "votesNeeded", votesNeeded)
 				}
 			case 3:
-				vote := sel4v3
+				vote := sel3v3
 				r.mainThreadSaturation.working()
 				// Check if the term is greater than ours, bail
 				if vote.Term > r.getCurrentTerm() {
@@ -472,43 +461,43 @@ func (r *Raft) runCandidate() {
 					return
 				}
 			case 4:
-				c := sel4v4
+				c := sel3v4
 				r.mainThreadSaturation.working()
 				// Reject any operations since we are not the leader
 				c.respond(ErrNotLeader)
 
 			case 5:
-				a := sel4v5
+				a := sel3v5
 				r.mainThreadSaturation.working()
 				// Reject any operations since we are not the leader
 				a.respond(ErrNotLeader)
 
 			case 6:
-				v := sel4v6
+				v := sel3v6
 				r.mainThreadSaturation.working()
 				// Reject any operations since we are not the leader
 				v.respond(ErrNotLeader)
 
 			case 7:
-				ur := sel4v7
+				ur := sel3v7
 				r.mainThreadSaturation.working()
 				// Reject any restores since we are not the leader
 				ur.respond(ErrNotLeader)
 
 			case 8:
-				l := sel4v8
+				l := sel3v8
 				r.mainThreadSaturation.working()
 				// Reject any operations since we are not the leader
 				l.respond(ErrNotLeader)
 
 			case 9:
-				c := sel4v9
+				c := sel3v9
 				r.mainThreadSaturation.working()
 				c.configurations = r.configurations.Clone()
 				c.respond(nil)
 
 			case 10:
-				b := sel4v10
+				b := sel3v10
 				r.mainThreadSaturation.working()
 				b.respond(ErrCantBootstrap)
 
@@ -578,28 +567,16 @@ func (r *Raft) runLeader() {
 	// Push to the notify channel if given
 	if notify != (dst.Chan[bool]{}) {
 		{
-			var sel5 int
+			var sel4 int
 			dst.Select(r.w,
-				dst.OnSend(notify, true, func() { sel5 = 1 }),
-				dst.OnRecv(r.shutdownCh, func(_ struct{}, _ bool) { sel5 = 2 }),
+				dst.OnSend(notify, true, func() { sel4 = 1 }),
+				dst.OnRecv(r.shutdownCh, func(_ struct{}, _ bool) { sel4 = 2 }),
 			)
-			switch sel5 {
+			switch sel4 {
 			case 1:
 			case 2:
 				// make sure push to the notify channel ( if given )
-				{
-					var sel6 int
-					dst.Select(r.w,
-						dst.OnSend(notify, true, func() { sel6 = 1 }),
-						dst.Default(func() { sel6 = 2 }),
-					)
-					switch sel6 {
-					case 1:
-					case 2:
-					default:
-						panic("dstmigrate: no select case ran")
-					}
-				}
+				notify.TrySend(true)
 			default:
 				panic("dstmigrate: no select case ran")
 			}
@@ -668,28 +645,16 @@ func (r *Raft) runLeader() {
 		// Push to the notify channel if given
 		if notify != (dst.Chan[bool]{}) {
 			{
-				var sel7 int
+				var sel5 int
 				dst.Select(r.w,
-					dst.OnSend(notify, false, func() { sel7 = 1 }),
-					dst.OnRecv(r.shutdownCh, func(_ struct{}, _ bool) { sel7 = 2 }),
+					dst.OnSend(notify, false, func() { sel5 = 1 }),
+					dst.OnRecv(r.shutdownCh, func(_ struct{}, _ bool) { sel5 = 2 }),
 				)
-				switch sel7 {
+				switch sel5 {
 				case 1:
 				case 2:
 					// On shutdown, make a best effort but do not block
-					{
-						var sel8 int
-						dst.Select(r.w,
-							dst.OnSend(notify, false, func() { sel8 = 1 }),
-							dst.Default(func() { sel8 = 2 }),
-						)
-						switch sel8 {
-						case 1:
-						case 2:
-						default:
-							panic("dstmigrate: no select case ran")
-						}
-					}
+					notify.TrySend(false)
 				default:
 					panic("dstmigrate: no select case ran")
 				}
@@ -820,34 +785,34 @@ func (r *Raft) leaderLoop() {
 		r.mainThreadSaturation.sleeping()
 
 		{
-			var sel9 int
-			var sel9v1 RPC
-			var sel9v3 *leadershipTransferFuture
-			var sel9v5 *verifyFuture
-			var sel9v6 *userRestoreFuture
-			var sel9v7 *configurationsFuture
-			var sel9v8 *configurationChangeFuture
-			var sel9v9 *bootstrapFuture
-			var sel9v10 *logFuture
+			var sel6 int
+			var sel6v1 RPC
+			var sel6v3 *leadershipTransferFuture
+			var sel6v5 *verifyFuture
+			var sel6v6 *userRestoreFuture
+			var sel6v7 *configurationsFuture
+			var sel6v8 *configurationChangeFuture
+			var sel6v9 *bootstrapFuture
+			var sel6v10 *logFuture
 			dst.Select(r.w,
-				dst.OnRecv(r.rpcCh, func(v RPC, _ bool) { sel9 = 1; sel9v1 = v }),
-				dst.OnRecv(r.leaderState.stepDown, func(_ struct{}, _ bool) { sel9 = 2 }),
-				dst.OnRecv(r.leadershipTransferCh, func(v *leadershipTransferFuture, _ bool) { sel9 = 3; sel9v3 = v }),
-				dst.OnRecv(r.leaderState.commitCh, func(_ struct{}, _ bool) { sel9 = 4 }),
-				dst.OnRecv(r.verifyCh, func(v *verifyFuture, _ bool) { sel9 = 5; sel9v5 = v }),
-				dst.OnRecv(r.userRestoreCh, func(v *userRestoreFuture, _ bool) { sel9 = 6; sel9v6 = v }),
-				dst.OnRecv(r.configurationsCh, func(v *configurationsFuture, _ bool) { sel9 = 7; sel9v7 = v }),
-				dst.OnRecv(r.configurationChangeChIfStable(), func(v *configurationChangeFuture, _ bool) { sel9 = 8; sel9v8 = v }),
-				dst.OnRecv(r.bootstrapCh, func(v *bootstrapFuture, _ bool) { sel9 = 9; sel9v9 = v }),
-				dst.OnRecv(r.applyCh, func(v *logFuture, _ bool) { sel9 = 10; sel9v10 = v }),
-				dst.OnRecv(lease, func(_ time.Time, _ bool) { sel9 = 11 }),
-				dst.OnRecv(r.leaderNotifyCh, func(_ struct{}, _ bool) { sel9 = 12 }),
-				dst.OnRecv(r.followerNotifyCh, func(_ struct{}, _ bool) { sel9 = 13 }),
-				dst.OnRecv(r.shutdownCh, func(_ struct{}, _ bool) { sel9 = 14 }),
+				dst.OnRecv(r.rpcCh, func(v RPC, _ bool) { sel6 = 1; sel6v1 = v }),
+				dst.OnRecv(r.leaderState.stepDown, func(_ struct{}, _ bool) { sel6 = 2 }),
+				dst.OnRecv(r.leadershipTransferCh, func(v *leadershipTransferFuture, _ bool) { sel6 = 3; sel6v3 = v }),
+				dst.OnRecv(r.leaderState.commitCh, func(_ struct{}, _ bool) { sel6 = 4 }),
+				dst.OnRecv(r.verifyCh, func(v *verifyFuture, _ bool) { sel6 = 5; sel6v5 = v }),
+				dst.OnRecv(r.userRestoreCh, func(v *userRestoreFuture, _ bool) { sel6 = 6; sel6v6 = v }),
+				dst.OnRecv(r.configurationsCh, func(v *configurationsFuture, _ bool) { sel6 = 7; sel6v7 = v }),
+				dst.OnRecv(r.configurationChangeChIfStable(), func(v *configurationChangeFuture, _ bool) { sel6 = 8; sel6v8 = v }),
+				dst.OnRecv(r.bootstrapCh, func(v *bootstrapFuture, _ bool) { sel6 = 9; sel6v9 = v }),
+				dst.OnRecv(r.applyCh, func(v *logFuture, _ bool) { sel6 = 10; sel6v10 = v }),
+				dst.OnRecv(lease, func(_ time.Time, _ bool) { sel6 = 11 }),
+				dst.OnRecv(r.leaderNotifyCh, func(_ struct{}, _ bool) { sel6 = 12 }),
+				dst.OnRecv(r.followerNotifyCh, func(_ struct{}, _ bool) { sel6 = 13 }),
+				dst.OnRecv(r.shutdownCh, func(_ struct{}, _ bool) { sel6 = 14 }),
 			)
-			switch sel9 {
+			switch sel6 {
 			case 1:
-				rpc := sel9v1
+				rpc := sel6v1
 				r.mainThreadSaturation.working()
 				r.processRPC(rpc)
 
@@ -856,7 +821,7 @@ func (r *Raft) leaderLoop() {
 				r.setState(Follower)
 
 			case 3:
-				future := sel9v3
+				future := sel6v3
 				r.mainThreadSaturation.working()
 				if r.getLeadershipTransferInProgress() {
 					r.logger.Debug(ErrLeadershipTransferInProgress.Error())
@@ -897,14 +862,14 @@ func (r *Raft) leaderLoop() {
 						}
 					}()
 					{
-						var sel10 int
-						var sel10v3 error
+						var sel7 int
+						var sel7v3 error
 						dst.Select(r.w,
-							dst.OnRecv(r.w.After(r.config().ElectionTimeout), func(_ time.Time, _ bool) { sel10 = 1 }),
-							dst.OnRecv(leftLeaderLoop, func(_ struct{}, _ bool) { sel10 = 2 }),
-							dst.OnRecv(doneCh, func(v error, _ bool) { sel10 = 3; sel10v3 = v }),
+							dst.OnRecv(r.w.After(r.config().ElectionTimeout), func(_ time.Time, _ bool) { sel7 = 1 }),
+							dst.OnRecv(leftLeaderLoop, func(_ struct{}, _ bool) { sel7 = 2 }),
+							dst.OnRecv(doneCh, func(v error, _ bool) { sel7 = 3; sel7v3 = v }),
 						)
-						switch sel10 {
+						switch sel7 {
 						case 1:
 							stopCh.Close()
 							err := fmt.Errorf("leadership transfer timeout")
@@ -918,7 +883,7 @@ func (r *Raft) leaderLoop() {
 							future.respond(nil)
 							doneCh.Recv()
 						case 3:
-							err := sel10v3
+							err := sel7v3
 							if err != nil {
 								r.logger.Debug(err.Error())
 								future.respond(err)
@@ -927,12 +892,12 @@ func (r *Raft) leaderLoop() {
 								// leadership transfer as done and unblocking applies in
 								// the leaderLoop.
 								{
-									var sel11 int
+									var sel8 int
 									dst.Select(r.w,
-										dst.OnRecv(r.w.After(r.config().ElectionTimeout), func(_ time.Time, _ bool) { sel11 = 1 }),
-										dst.OnRecv(leftLeaderLoop, func(_ struct{}, _ bool) { sel11 = 2 }),
+										dst.OnRecv(r.w.After(r.config().ElectionTimeout), func(_ time.Time, _ bool) { sel8 = 1 }),
+										dst.OnRecv(leftLeaderLoop, func(_ struct{}, _ bool) { sel8 = 2 }),
 									)
-									switch sel11 {
+									switch sel8 {
 									case 1:
 										err := fmt.Errorf("leadership transfer timeout")
 										r.logger.Debug(err.Error())
@@ -1043,7 +1008,7 @@ func (r *Raft) leaderLoop() {
 				}
 
 			case 5:
-				v := sel9v5
+				v := sel6v5
 				r.mainThreadSaturation.working()
 				if v.quorumSize == 0 {
 					// Just dispatched, start the verification
@@ -1068,7 +1033,7 @@ func (r *Raft) leaderLoop() {
 				}
 
 			case 6:
-				future := sel9v6
+				future := sel6v6
 				r.mainThreadSaturation.working()
 				if r.getLeadershipTransferInProgress() {
 					r.logger.Debug(ErrLeadershipTransferInProgress.Error())
@@ -1079,7 +1044,7 @@ func (r *Raft) leaderLoop() {
 				future.respond(err)
 
 			case 7:
-				future := sel9v7
+				future := sel6v7
 				r.mainThreadSaturation.working()
 				if r.getLeadershipTransferInProgress() {
 					r.logger.Debug(ErrLeadershipTransferInProgress.Error())
@@ -1090,7 +1055,7 @@ func (r *Raft) leaderLoop() {
 				future.respond(nil)
 
 			case 8:
-				future := sel9v8
+				future := sel6v8
 				r.mainThreadSaturation.working()
 				if r.getLeadershipTransferInProgress() {
 					r.logger.Debug(ErrLeadershipTransferInProgress.Error())
@@ -1100,12 +1065,12 @@ func (r *Raft) leaderLoop() {
 				r.appendConfigurationEntry(future)
 
 			case 9:
-				b := sel9v9
+				b := sel6v9
 				r.mainThreadSaturation.working()
 				b.respond(ErrCantBootstrap)
 
 			case 10:
-				newLog := sel9v10
+				newLog := sel6v10
 				r.mainThreadSaturation.working()
 				if r.getLeadershipTransferInProgress() {
 					r.logger.Debug(ErrLeadershipTransferInProgress.Error())
@@ -1117,15 +1082,15 @@ func (r *Raft) leaderLoop() {
 			GROUP_COMMIT_LOOP:
 				for i := 0; i < r.config().MaxAppendEntries; i++ {
 					{
-						var sel12 int
-						var sel12v1 *logFuture
+						var sel9 int
+						var sel9v1 *logFuture
 						dst.Select(r.w,
-							dst.OnRecv(r.applyCh, func(v *logFuture, _ bool) { sel12 = 1; sel12v1 = v }),
-							dst.Default(func() { sel12 = 2 }),
+							dst.OnRecv(r.applyCh, func(v *logFuture, _ bool) { sel9 = 1; sel9v1 = v }),
+							dst.Default(func() { sel9 = 2 }),
 						)
-						switch sel12 {
+						switch sel9 {
 						case 1:
-							newLog := sel12v1
+							newLog := sel9v1
 							ready = append(ready, newLog)
 						case 2:
 							break GROUP_COMMIT_LOOP
@@ -1206,20 +1171,9 @@ func (r *Raft) verifyLeader(v *verifyFuture) {
 // leadershipTransfer is doing the heavy lifting for the leadership transfer.
 func (r *Raft) leadershipTransfer(id ServerID, address ServerAddress, repl *followerReplication, stopCh dst.Chan[struct{}], doneCh dst.Chan[error]) {
 	// make sure we are not already stopped
-	{
-		var sel13 int
-		dst.Select(r.w,
-			dst.OnRecv(stopCh, func(_ struct{}, _ bool) { sel13 = 1 }),
-			dst.Default(func() { sel13 = 2 }),
-		)
-		switch sel13 {
-		case 1:
-			doneCh.Send(nil)
-			return
-		case 2:
-		default:
-			panic("dstmigrate: no select case ran")
-		}
+	if _, _, got := stopCh.TryRecv(); got {
+		doneCh.Send(nil)
+		return
 	}
 
 	for atomic.LoadUint64(&repl.nextIndex) <= r.getLastIndex() {
@@ -1239,15 +1193,15 @@ func (r *Raft) leadershipTransfer(id ServerID, address ServerAddress, repl *foll
 			repl.triggerDeferErrorCh.Send(err)
 		}
 		{
-			var sel14 int
-			var sel14v1 error
+			var sel10 int
+			var sel10v1 error
 			dst.Select(r.w,
-				dst.OnRecv(err.errCh, func(v error, _ bool) { sel14 = 1; sel14v1 = v }),
-				dst.OnRecv(stopCh, func(_ struct{}, _ bool) { sel14 = 2 }),
+				dst.OnRecv(err.errCh, func(v error, _ bool) { sel10 = 1; sel10v1 = v }),
+				dst.OnRecv(stopCh, func(_ struct{}, _ bool) { sel10 = 2 }),
 			)
-			switch sel14 {
+			switch sel10 {
 			case 1:
-				err := sel14v1
+				err := sel10v1
 				if err != nil {
 					doneCh.Send(err)
 					return
@@ -1418,12 +1372,12 @@ func (r *Raft) restoreUserSnapshot(meta *SnapshotMeta, reader io.Reader) error {
 	fsm.ShutdownCh = r.shutdownCh
 	fsm.init(r.w)
 	{
-		var sel15 int
+		var sel11 int
 		dst.Select(r.w,
-			dst.OnSend[interface{}](r.fsmMutateCh, fsm, func() { sel15 = 1 }),
-			dst.OnRecv(r.shutdownCh, func(_ struct{}, _ bool) { sel15 = 2 }),
+			dst.OnSend[interface{}](r.fsmMutateCh, fsm, func() { sel11 = 1 }),
+			dst.OnRecv(r.shutdownCh, func(_ struct{}, _ bool) { sel11 = 2 }),
 		)
-		switch sel15 {
+		switch sel11 {
 		case 1:
 		case 2:
 			return ErrRaftShutdown
@@ -1566,12 +1520,12 @@ func (r *Raft) processLogs(index uint64, futures map[uint64]*logFuture) {
 
 	applyBatch := func(batch []*commitTuple) {
 		{
-			var sel16 int
+			var sel12 int
 			dst.Select(r.w,
-				dst.OnSend[interface{}](r.fsmMutateCh, batch, func() { sel16 = 1 }),
-				dst.OnRecv(r.shutdownCh, func(_ struct{}, _ bool) { sel16 = 2 }),
+				dst.OnSend[interface{}](r.fsmMutateCh, batch, func() { sel12 = 1 }),
+				dst.OnRecv(r.shutdownCh, func(_ struct{}, _ bool) { sel12 = 2 }),
 			)
-			switch sel16 {
+			switch sel12 {
 			case 1:
 			case 2:
 				for _, cl := range batch {
@@ -1712,19 +1666,8 @@ func (r *Raft) processHeartbeat(rpc RPC) {
 	defer metrics.MeasureSince([]string{"raft", "rpc", "processHeartbeat"}, r.w.Now())
 
 	// Check if we are shutdown, just ignore the RPC
-	{
-		var sel17 int
-		dst.Select(r.w,
-			dst.OnRecv(r.shutdownCh, func(_ struct{}, _ bool) { sel17 = 1 }),
-			dst.Default(func() { sel17 = 2 }),
-		)
-		switch sel17 {
-		case 1:
-			return
-		case 2:
-		default:
-			panic("dstmigrate: no select case ran")
-		}
+	if _, _, got := r.shutdownCh.TryRecv(); got {
+		return
 	}
 
 	// Ensure we are only handling a heartbeat
@@ -2249,12 +2192,12 @@ func (r *Raft) installSnapshot(rpc RPC, req *InstallSnapshotRequest) {
 	future.ShutdownCh = r.shutdownCh
 	future.init(r.w)
 	{
-		var sel18 int
+		var sel13 int
 		dst.Select(r.w,
-			dst.OnSend[interface{}](r.fsmMutateCh, future, func() { sel18 = 1 }),
-			dst.OnRecv(r.shutdownCh, func(_ struct{}, _ bool) { sel18 = 2 }),
+			dst.OnSend[interface{}](r.fsmMutateCh, future, func() { sel13 = 1 }),
+			dst.OnRecv(r.shutdownCh, func(_ struct{}, _ bool) { sel13 = 2 }),
 		)
-		switch sel18 {
+		switch sel13 {
 		case 1:
 		case 2:
 			future.respond(ErrRaftShutdown)
@@ -2560,13 +2503,13 @@ func (r *Raft) initiateLeadershipTransfer(id *ServerID, address *ServerAddress) 
 	}
 
 	{
-		var sel19 int
+		var sel14 int
 		dst.Select(r.w,
-			dst.OnSend(r.leadershipTransferCh, future, func() { sel19 = 1 }),
-			dst.OnRecv(r.shutdownCh, func(_ struct{}, _ bool) { sel19 = 2 }),
-			dst.Default(func() { sel19 = 3 }),
+			dst.OnSend(r.leadershipTransferCh, future, func() { sel14 = 1 }),
+			dst.OnRecv(r.shutdownCh, func(_ struct{}, _ bool) { sel14 = 2 }),
+			dst.Default(func() { sel14 = 3 }),
 		)
-		switch sel19 {
+		switch sel14 {
 		case 1:
 			return future
 		case 2:
