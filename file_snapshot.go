@@ -21,6 +21,7 @@ import (
 
 	hclog "github.com/hashicorp/go-hclog"
 	"github.com/prince776/go-dst-kit/dst"
+	"github.com/prince776/go-dst-kit/dstbugs"
 )
 
 const (
@@ -111,6 +112,16 @@ func NewFileSnapshotStoreWithWorld(w *dst.World, base string, retain int, logger
 	path := filepath.Join(base, snapPath)
 	if err := w.FS().MkdirAll(path, 0o755); err != nil && !os.IsExist(err) {
 		return nil, fmt.Errorf("snapshot path not accessible: %v", err)
+	}
+	// DST 6.19: the directories MkdirAll created are durable only once
+	// their parents are synced: a power loss could drop the snapshot
+	// directory, and every snapshot in it, after the log was compacted.
+	if dstbugs.Fix("snapshot-dir-synced") && runtime.GOOS != "windows" {
+		for _, dir := range []string{base, filepath.Dir(base)} {
+			if err := dst.SyncDir(w.FS(), dir); err != nil {
+				return nil, fmt.Errorf("snapshot path not synced: %v", err)
+			}
+		}
 	}
 
 	// Setup the store
@@ -426,6 +437,16 @@ func (s *FileSnapshotSink) Close() error {
 	if err := s.writeMeta(); err != nil {
 		s.logger.Error("failed to write metadata", "error", err)
 		return err
+	}
+
+	// DST 6.19: the snapshot directory's own entries (state.bin,
+	// meta.json) are durable only once it is synced; without that, a power
+	// loss can keep the renamed directory and drop the files in it.
+	if dstbugs.Fix("snapshot-dir-synced") && !s.noSync && runtime.GOOS != "windows" {
+		if err := dst.SyncDir(s.store.world().FS(), s.dir); err != nil {
+			s.logger.Error("failed syncing snapshot directory", "path", s.dir, "error", err)
+			return err
+		}
 	}
 
 	// Move the directory into place

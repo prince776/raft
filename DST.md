@@ -586,6 +586,32 @@ failed store stepped it down). Seed 149 passes with it, and the 300-seed
 hunt passes. Its rate in the combined sweep is in phase 3's baseline
 (10b).
 
+
+### 6.19 A snapshot's files can vanish in a power loss: the snapshot directory is never synced (availability; upstream #744, open PR #745)
+
+`FileSnapshotSink.Close` fsyncs state.bin and meta.json, renames the
+temporary directory into place, and fsyncs the parent; it never fsyncs the
+snapshot directory itself, so the entries naming state.bin and meta.json
+aren't durable. A power loss can keep the renamed directory and drop its
+files; raft skips the snapshot, the log is already compacted past it, and
+the node can't start ("the log starts at 82, past the restored snapshot's
+index 0", with 6.12's fix; a panic without it). The store's own directory
+(MkdirAll at NewFileSnapshotStore) has the same gap one level up: a crash
+dropped `create snap/snapshots` on seed 1.
+
+Found by the plain combined sweep once go-dst-kit's disk could keep a
+directory change without an earlier one (UnorderedDirs, which POSIX
+allows; drawn for half the seeds with disk faults). Seeds 1 and 1001 failed
+on their first run. Fix switch `snapshot-dir-synced` (in knownFixes): sync
+the snapshot directory before the rename, and the store's parents after
+MkdirAll. 200 plain seeds: 11 failing with the fix off (4 kinds: the start
+failure, "every member catches up" 6, "the cluster recovers" 3, a timeout),
+1 with every fix on (seed 11: the unattributed "log not found" panic, with
+no crash in the run). Seeds 1 and 1001 pass with it.
+
+Matches upstream issue #744 and open PR #745 (2026-11-10), which syncs the
+snapshot directory before the rename (not the store's parents).
+
 ## 7. The bug benchmark
 
 `dstbench.json`: bugs behind switches (`bug(name)` in `dstbugs*.go`, only

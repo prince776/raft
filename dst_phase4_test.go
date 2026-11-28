@@ -27,6 +27,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -68,6 +69,9 @@ func TestDSTPhase4(t *testing.T) {
 		arms := []string{"plain", "guided"}
 		if os.Getenv("DST_PHASE4_GUIDED_ONLY") == "1" {
 			arms = arms[1:]
+		}
+		if os.Getenv("DST_PHASE4_PLAIN_ONLY") == "1" {
+			arms = arms[:1]
 		}
 		if by := os.Getenv("DST_PHASE4_BY"); by != "" {
 			o.ExploreBy = by // the signals guided runs steer by (default all)
@@ -181,6 +185,76 @@ func TestDSTPhase4Replay(t *testing.T) {
 	setSwitches(os.Getenv("DST_SWITCHES"))
 	defer setSwitches("")
 	o := dsttest.Options{Faults: phase3Faults, FaultPhase: 10 * time.Second, RecoveryPhase: 10 * time.Second, DeterminismChecks: -1}
-	r := dsttest.RunPath(p, o, phase3Setup, nil)
+	var logf func(string, ...any)
+	if os.Getenv("DST_PHASE4_V") != "" { // the run's event log
+		logf = t.Logf
+	}
+	r := dsttest.RunPath(p, o, phase3Setup, logf)
 	t.Logf("path %v with %q: %v", p, os.Getenv("DST_SWITCHES"), r.Err)
+}
+
+// TestDSTPhase4NoReturn finds a failing path's point of no return: forks
+// at DST_PHASE4_POINTS (default 16) steps along it, DST_PHASE4_PER (10)
+// each with fresh randomness, and how many fail the same way, through the
+// combined sweep with DST_SWITCHES. The step where that jumps is where the
+// run became doomed; what happened just before it is the precursor a
+// guidance signal should see (replay with DST_RAFT_LOG=1 around it).
+func TestDSTPhase4NoReturn(t *testing.T) {
+	ps := os.Getenv("DST_PHASE4_PATH")
+	if ps == "" {
+		t.Skip("set DST_PHASE4_PATH")
+	}
+	p, err := dsttest.ParsePath(ps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	points, per := 16, 10
+	if v, err := strconv.Atoi(os.Getenv("DST_PHASE4_POINTS")); err == nil && v > 0 {
+		points = v
+	}
+	if v, err := strconv.Atoi(os.Getenv("DST_PHASE4_PER")); err == nil && v > 0 {
+		per = v
+	}
+	setSwitches(os.Getenv("DST_SWITCHES"))
+	defer setSwitches("")
+	o := dsttest.Options{Faults: phase3Faults, FaultPhase: 10 * time.Second, RecoveryPhase: 10 * time.Second, DeterminismChecks: -1}
+	base := dsttest.RunPath(p, o, phase3Setup, nil)
+	if base.Err == nil {
+		t.Fatalf("path %v passes", p)
+	}
+	kind := phase4Kind(base.Err)
+	t.Logf("path %v: %d steps, %s", p, base.Steps, kind)
+	for i := 0; i < points; i++ {
+		at := base.Steps * uint64(i) / uint64(points)
+		if at == 0 {
+			at = 1
+		}
+		// The path's forks before at, then a fork at at.
+		q := dsttest.Path{Seed: p.Seed}
+		for _, f := range p.Forks {
+			if f.Step < at {
+				q.Forks = append(q.Forks, f)
+			}
+		}
+		same := 0
+		var wg sync.WaitGroup
+		var mu sync.Mutex
+		sem := make(chan struct{}, 4)
+		for k := range per {
+			wg.Add(1)
+			sem <- struct{}{}
+			go func() {
+				defer wg.Done()
+				defer func() { <-sem }()
+				r := dsttest.RunPath(q.Then(dsttest.Fork{Step: at, Seed: uint64(1000*i + k + 1)}), o, phase3Setup, nil)
+				if r.Err != nil && phase4Kind(r.Err) == kind {
+					mu.Lock()
+					same++
+					mu.Unlock()
+				}
+			}()
+		}
+		wg.Wait()
+		t.Logf("  step %7d (%3d%%): %2d/%d fail the same way", at, 100*i/points, same, per)
+	}
 }
