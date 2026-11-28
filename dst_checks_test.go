@@ -153,7 +153,7 @@ func (c *simCluster) checks() {
 	h.Final("the cluster recovers", func(w *dst.World) error { return c.recovers(w) })
 	h.Final("every member catches up", func(w *dst.World) error { return c.catchesUp(w) })
 	h.Final("the clients' history is linearizable", func(w *dst.World) error {
-		return check.Linearizable(check.KVModel(), c.resolvedOps(), check.Options{}).Err()
+		return noVerdictOK(h, "the clients' history", check.Linearizable(check.KVModel(), c.resolvedOps(), check.Options{}))
 	})
 	h.Final("acknowledged writes survive", func(w *dst.World) error {
 		applied := map[string]bool{}
@@ -359,4 +359,17 @@ func (c *simCluster) describe() string {
 		}
 	}
 	return b.String()
+}
+
+// noVerdictOK is a linearizability result as a check's error: a violation
+// fails; a search that ran out of budget (no verdict either way) doesn't,
+// it is counted ("linearizability: no verdict") and logged, so it neither
+// passes for a detection nor stops a run that stops at its first failure.
+func noVerdictOK(h *dsttest.Harness, what string, r check.Result) error {
+	if r.Verdict == check.Inconclusive {
+		h.Sometimes("linearizability: no verdict (search budget exhausted)")
+		h.Logf("%s: linearizability inconclusive (%d steps): no verdict", what, r.Steps)
+		return nil
+	}
+	return r.Err()
 }

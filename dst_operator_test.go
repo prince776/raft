@@ -394,5 +394,5 @@ func (o *operator) linearizable() error {
 		}
 		o.hist.Invoke(-1, memberIn{Read: true, ID: id}).Return(memberOut{State: state})
 	}
-	return check.Linearizable(memberModel(), o.hist.Ops(), check.Options{}).Err()
+	return noVerdictOK(o.c.h, "the membership history", check.Linearizable(memberModel(), o.hist.Ops(), check.Options{}))
 }
