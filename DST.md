@@ -1283,6 +1283,32 @@ three of them strikes, drawn for "largest commit lag", "term spread" and
 "ms without a leader". For bugs fresh seeds reach at 1 in 200, forking
 buys nothing: guidance has to pay where fresh seeds almost never fail.
 
+
+**Sixth measurement: the hard bugs** (plain 0-1 in 3000 in phase 3; go-dst-kit
+with the strike fixes, a8f7398 and later). Plain, 1000 seeds from seed 1:
+none of the six found. Guided (markers, states, progress; strikes),
+stopping at the first failure, up to 1000 runs, from first seeds 1, 5001,
+9001, 13001. Each find was replayed with its fix off and with every fix on:
+
+| bug | finds by forks (run, what the fork was drawn for) | finds by fresh seeds |
+|---|---|---|
+| 6.1 candidate-check-unless-ahead | seed 1: run 44, a strike after the log marker "installing snapshot on" | 5001: 289; 9001: 947 |
+| 6.17 snapshot-install-rule7 | seed 1: run 447, a strike after progress "largest commit lag"; 9001: run 580, a strike after the log marker "failed to restore snapshot" | |
+| 6.14 transfer-send-stoppable | 9001: run 62, a strike after progress "largest commit lag" | |
+| 6.11 snapshot-boundary-fix | (9001's fork find is 6.21 below, not 6.11) | 13001: 834 |
+| commit-previous-term, config-change-before-noop | none | none |
+
+Four fork finds of bugs plain didn't find in 1000 seeds, all strikes, two
+after log markers and two after progress levels, and a new bug found only
+by a fork (6.21: an abstract-state fork, every other fix on). Fresh seeds
+in guided runs found three. Per run, forks found these bugs a little more
+often than fresh seeds (4 in about 3000 forks against 3 in about 3000
+fresh runs); the win is the strikes, which put a fault where the run is,
+and the new bug. Seed 5001's cells ended at run 320 on an inconclusive
+linearizability search (now a coverage marker, not a failure). Two of the
+earlier all-fix failures were the strike-in-recovery bug (a8f7398); a
+third was a check that ignored disk stalls (now allowed for).
+
 ## 11. How to run
 
 The fork builds against a local go-dst-kit through a `go.work` (not
