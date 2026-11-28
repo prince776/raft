@@ -133,6 +133,7 @@ func TestDSTPhase4(t *testing.T) {
 				}
 				if kinds[k] == 0 {
 					firstAt[k] = i + 1
+					t.Logf("    first %q: run %d, path %v", k, i+1, r.Path)
 				}
 				kinds[k]++
 			}
@@ -163,4 +164,23 @@ func TestDSTPhase4(t *testing.T) {
 			fmt.Fprintln(os.Stderr) // keep sections apart in -v output
 		}
 	}
+}
+
+// TestDSTPhase4Replay replays one path (DST_PHASE4_PATH, as Path.String
+// prints it) through the combined sweep with DST_SWITCHES (setSwitches'
+// list): to check what a guided failure was.
+func TestDSTPhase4Replay(t *testing.T) {
+	ps := os.Getenv("DST_PHASE4_PATH")
+	if ps == "" {
+		t.Skip("set DST_PHASE4_PATH")
+	}
+	p, err := dsttest.ParsePath(ps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	setSwitches(os.Getenv("DST_SWITCHES"))
+	defer setSwitches("")
+	o := dsttest.Options{Faults: phase3Faults, FaultPhase: 10 * time.Second, RecoveryPhase: 10 * time.Second, DeterminismChecks: -1}
+	r := dsttest.RunPath(p, o, phase3Setup, nil)
+	t.Logf("path %v with %q: %v", p, os.Getenv("DST_SWITCHES"), r.Err)
 }
