@@ -133,7 +133,7 @@ func TestDSTPhase4(t *testing.T) {
 				}
 				if kinds[k] == 0 {
 					firstAt[k] = i + 1
-					t.Logf("    first %q: run %d, path %v", k, i+1, r.Path)
+					t.Logf("    first %q: run %d, path %v, via %q", k, i+1, r.Path, r.Via)
 				}
 				kinds[k]++
 			}
