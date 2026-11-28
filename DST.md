@@ -697,6 +697,39 @@ with 90% of forks striking (go-dst-kit main a31a0bc and later): path
 on; its strikes were a kill and a crash just after two forks. 0 of 300 plain
 seeds with the fix off, 0 with every fix on.
 
+
+### 6.23 A follower's snapshot index goes backwards: as leader it resends one snapshot forever (liveness; new)
+
+`takeSnapshot` sets the last snapshot to the one it just wrote,
+unconditionally. On a follower, an InstallSnapshot from the leader can land
+while a local snapshot is being written: n2's FSM snapshot at 15 starts,
+the leader's snapshot 4-18 is installed and the log compacted through 18,
+then the local one completes and sets the last snapshot back to 15 (its
+files are reaped as older). The log now starts past the last snapshot.
+Once n2 leads, a follower needing entry 18 can't get it: setPreviousLog
+finds no entry 18 and the last snapshot isn't 18, so n2 sends snapshot
+4-18, the follower installs it and asks for 19, and around it goes, for
+good (27,593 reconnects in one run; "every member catches up" fails 50s
+after the faults).
+
+Fix switch `snapshot-index-only-advances` (in knownFixes): a completed
+snapshot only moves the last snapshot forward. (The first version read the
+last snapshot in its condition; that read takes a lock, a scheduling point,
+so the fix-off run changed and seed 13725 passed without the fix. The
+switch is tested first now; go-dst-kit's dstbugs doc has the rule.)
+Found by a plain seed, 13725, with every other fix on; 0 of 1000 plain
+seeds from seed 1 with the fix off, 0 with every fix on. Diagnosed with
+the leader's goroutines and snapshot views in the failure report
+(Machine.Waiting).
+
+Harness fixes found on the way (2026-11-29): "leaders hold every committed
+entry" required entries a later term committed (a candidate that won term
+2 while paused legitimately lacks term 3's); it now requires what earlier
+terms committed (Leader Completeness), and still catches vote-ignores-log
+(33/300) and accept-stale-leader (27/300). The operator promoted a server
+the nemesis had just lost (two voters, one gone: no leader for good, seed
+5185); a server with a change in flight is no longer lost.
+
 ## 7. The bug benchmark
 
 `dstbench.json`: bugs behind switches (`bug(name)` in `dstbugs*.go`, only
@@ -1352,6 +1385,18 @@ finds), guided 0.5 5035 (7), guided 0.75 4691 (8). Hard bugs, 10 cells:
 guided 0.5 made both fork finds (6.21 at run 742, 6.14 at 424), 0.75
 none. 0.75 suits bugs fresh seeds find, 0.5 the ones only forks do; the
 default stays 0.5.
+
+
+**Eighth measurement: near-miss signals** (commit-previous-term,
+config-change-before-noop; nothing had found either). Two guidance
+signals from the bugs' preconditions: "ms a Figure 8 window stayed open"
+(a progress quantity: a marker fired 332,492 times in 300 seeds, at every
+new term) and "near miss: a membership change asked before the leader
+committed its term" (a marker, 55 times in 300 seeds). Plain and guided,
+4 first seeds, up to 1000 runs: neither bug found by either. The runs'
+failures were three base failures with every fix on, all now fixed or
+explained: 6.23, the completeness check's over-reach, the operator's
+promotion of a lost server.
 
 ## 11. How to run
 

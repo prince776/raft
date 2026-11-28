@@ -118,11 +118,13 @@ func b2u(b bool) uint64 {
 type stress struct {
 	noLeaderSince, pendingSince, gapSince         time.Duration // -1: not now
 	noLeader, pending, lag, spread, gap, frontier int64
+	fig8On                                        bool // a leader's Figure 8 window is open (figure8NearMiss)
+	fig8Since                                     time.Duration
 }
 
 func (c *simCluster) progressChecks(h *dsttest.Harness) {
 	s := &c.stress
-	s.noLeaderSince, s.pendingSince, s.gapSince = -1, -1, -1
+	s.noLeaderSince, s.pendingSince, s.gapSince, s.fig8Since = -1, -1, -1, -1
 	since := func(on bool, from *time.Duration, now time.Duration) int64 {
 		if !on {
 			*from = -1
@@ -197,4 +199,7 @@ func (c *simCluster) progressChecks(h *dsttest.Harness) {
 	h.Progress("largest commit lag", func() int64 { return s.lag })
 	h.Progress("term spread", func() int64 { return s.spread })
 	h.Progress("stress conditions at once", func() int64 { return s.frontier })
+	// A Figure 8 window held open: commit-previous-term's precondition
+	// (figure8NearMiss), steered by while it lasts.
+	h.Progress("ms a Figure 8 window stayed open", func() int64 { return since(s.fig8On, &s.fig8Since, h.Elapsed()) })
 }

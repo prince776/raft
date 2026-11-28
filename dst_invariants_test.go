@@ -31,6 +31,7 @@ import (
 type invariants struct {
 	entries   map[[2]uint64]entryFact // (index, term) -> what it is
 	committed map[uint64]uint64       // index -> term, as leaders commit
+	commitIn  map[uint64]uint64       // index -> the term of the leader that committed it
 	upTo      uint64                  // committed recorded up to here
 	ledTerm   map[string]uint64       // node -> last term checked as leader
 	maxTerm   map[string]uint64       // node -> highest term seen
@@ -47,7 +48,7 @@ type entryFact struct {
 
 func newInvariants() *invariants {
 	return &invariants{
-		entries: map[[2]uint64]entryFact{}, committed: map[uint64]uint64{},
+		entries: map[[2]uint64]entryFact{}, committed: map[uint64]uint64{}, commitIn: map[uint64]uint64{},
 		ledTerm: map[string]uint64{}, maxTerm: map[string]uint64{}, votes: map[string]map[uint64]string{},
 	}
 }
@@ -139,25 +140,32 @@ func (iv *invariants) completeness(c *simCluster) error {
 		if !nd.up() || nd.raft.getState() != Leader {
 			continue
 		}
-		// Record what this leader has committed.
+		// Record what this leader has committed, and in which term.
+		term := nd.raft.getCurrentTerm()
 		ci := nd.raft.getCommitIndex()
 		for i := iv.upTo + 1; i <= ci; i++ {
 			t, has, _ := nd.logs.durableAt(i)
 			if !has {
 				continue // compacted here already
 			}
-			iv.committed[i] = t
+			iv.committed[i], iv.commitIn[i] = t, term
 		}
 		if ci > iv.upTo {
 			iv.upTo = ci
 		}
-		term := nd.raft.getCurrentTerm()
 		if iv.ledTerm[nd.name] == term {
 			continue
 		}
 		iv.ledTerm[nd.name] = term
 		var missing []uint64
 		for i, t := range iv.committed {
+			// Leader Completeness: what was committed in an earlier term.
+			// A leader of an older term, elected while out of touch (a
+			// candidate paused with its votes in hand), needn't hold what a
+			// later term committed; it can't commit anything itself.
+			if iv.commitIn[i] >= term {
+				continue
+			}
 			lt, has, compacted := nd.logs.durableAt(i)
 			if compacted || nd.snaps.covers(i) || (has && lt == t) {
 				continue

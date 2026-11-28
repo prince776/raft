@@ -13,8 +13,8 @@ import (
 	"time"
 
 	"github.com/prince776/go-dst-kit/check"
-	"github.com/prince776/go-dst-kit/dsttest"
 	"github.com/prince776/go-dst-kit/dst"
+	"github.com/prince776/go-dst-kit/dsttest"
 )
 
 // checks registers the cluster's checks: always, election safety, leaders
@@ -92,10 +92,12 @@ func (c *simCluster) checks() {
 	held := map[string][]Configuration{} // leader -> latest configurations since its last commit move
 	heldTerm := map[string]uint64{}
 	commitRule := func() error {
+		c.stress.fig8On = false
 		for _, nd := range c.nodes {
 			if !nd.up() || nd.raft.getState() != Leader {
 				continue
 			}
+			c.stress.fig8On = c.stress.fig8On || c.figure8NearMiss(nd)
 			latestNow := nd.raft.configurations.latest
 			if t := nd.raft.getCurrentTerm(); heldTerm[nd.name] != t {
 				// A new term as leader: its commit index so far came from
@@ -277,7 +279,7 @@ func (c *simCluster) catchesUp(w *dst.World) error {
 			if target == 0 {
 				return fmt.Errorf("no leader %v after the faults ended:\n%s", bound, c.describe())
 			}
-			return fmt.Errorf("%v after the faults ended, %v haven't applied the leader's commit index %d:\n%s", bound, behind, target, c.describe())
+			return fmt.Errorf("%v after the faults ended, %v haven't applied the leader's commit index %d:\n%s%s", bound, behind, target, c.describe(), c.leaderWaits())
 		}
 		w.Sleep(50 * time.Millisecond)
 	}
@@ -374,3 +376,77 @@ func noVerdictOK(h *dsttest.Harness, what string, r check.Result) error {
 	}
 	return r.Err()
 }
+
+// figure8NearMiss marks Raft's Figure 8 situation on a leader: its first
+// uncommitted entry is from an older term and already on a majority of
+// its configuration's voters, while no entry of its own term is. It's
+// where a leader that commits an older term's entry by counting replicas
+// (commit-previous-term) goes wrong; correct raft waits for its own. The
+// window opens briefly at every new term; how long it stays open is the
+// progress quantity "ms a Figure 8 window stayed open" (a guidance signal:
+// long windows are rare and where the bug lives).
+func (c *simCluster) figure8NearMiss(nd *dstNode) bool {
+	term, ci := nd.raft.getCurrentTerm(), nd.raft.getCommitIndex()
+	last := nd.raft.getLastIndex()
+	if last <= ci {
+		return false
+	}
+	first, has, _ := nd.logs.durableAt(ci + 1)
+	if !has || first >= term {
+		return false
+	}
+	onMajority := func(i, t uint64) bool {
+		voters, stored := 0, 0
+		for _, srv := range nd.raft.configurations.latest.Servers {
+			if srv.Suffrage != Voter {
+				continue
+			}
+			voters++
+			if o := c.node(srv.ID); o != nil && o.logs != nil {
+				if ot, ok, _ := o.logs.durableAt(i); ok && ot == t {
+					stored++
+				}
+			}
+		}
+		return stored > voters/2
+	}
+	if !onMajority(ci+1, first) {
+		return false
+	}
+	for i := ci + 1; i <= last; i++ {
+		if t, ok, _ := nd.logs.durableAt(i); ok && t == term {
+			if onMajority(i, term) {
+				return false
+			}
+			break
+		}
+	}
+	return true
+}
+
+// leaderWaits lists what the leader's replication goroutines wait for:
+// for a follower that never catches up, the question is where the
+// leader's replication to it is stuck.
+func (c *simCluster) leaderWaits() string {
+	l := c.leader()
+	if l == nil {
+		return ""
+	}
+	var b strings.Builder
+	si, st := l.raft.getLastSnapshot()
+	var newest []string
+	if metas, err := l.snaps.List(); err == nil {
+		for _, m := range metas {
+			newest = append(newest, m.ID)
+		}
+	} else {
+		newest = []string{"error: " + err.Error()}
+	}
+	fmt.Fprintf(&b, "  %s's last snapshot: %d (term %d) in memory; its store lists %v\n", l.name, si, st, newest)
+	fmt.Fprintf(&b, "  %s's goroutines:\n", l.name)
+	for _, g := range l.m.Waiting() {
+		fmt.Fprintf(&b, "    %s\n", g)
+	}
+	return b.String()
+}
+

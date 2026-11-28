@@ -85,15 +85,16 @@ func memberModel() check.Model[string, memberIn, memberOut] {
 }
 
 type operator struct {
-	c       *simCluster
-	hist    *check.History[memberIn, memberOut]
-	tickets []ServerID // servers lost for good, to remove, oldest first
-	clients int
-	seen    map[ServerID]bool // every server a change or the bootstrap named
+	c        *simCluster
+	hist     *check.History[memberIn, memberOut]
+	tickets  []ServerID // servers lost for good, to remove, oldest first
+	clients  int
+	seen     map[ServerID]bool // every server a change or the bootstrap named
+	changing map[ServerID]bool // servers a change is in flight for (canLose spares them)
 }
 
 func newOperator(c *simCluster, initial []Server) *operator {
-	o := &operator{c: c, hist: check.NewHistory[memberIn, memberOut](c.h.World()), seen: map[ServerID]bool{}}
+	o := &operator{c: c, hist: check.NewHistory[memberIn, memberOut](c.h.World()), seen: map[ServerID]bool{}, changing: map[ServerID]bool{}}
 	// The bootstrap configuration, as changes that returned at once.
 	for _, s := range initial {
 		o.seen[s.ID] = true
@@ -112,6 +113,9 @@ func (o *operator) canLose(m *dsttest.Machine) bool {
 		return false
 	}
 	nd := o.c.node(ServerID(m.Name()))
+	if o.changing[nd.id()] {
+		return false // a change to it is in flight (change)
+	}
 	// The survivors must hold a majority of every configuration that may
 	// be in effect: the latest, and the committed one, since the latest
 	// may not have reached anyone yet (losing a leader whose additions
@@ -283,9 +287,25 @@ func (o *operator) together(w *dst.World, nd *dstNode, cid int, first, second fu
 // reports whether it was applied.
 func (o *operator) change(nd *dstNode, cid int, cmd ConfigurationChangeCommand, id ServerID) bool {
 	h, r := o.c.h, nd.raft
+	// A server with a change in flight isn't lost meanwhile (canLose):
+	// promoting n3 while the nemesis lost it left two voters, one gone,
+	// which can never elect again (seed 5185; raft did nothing wrong).
+	if t := o.c.node(id); t == nil || t.m.Lost() {
+		return false
+	}
+	o.changing[id] = true
+	defer delete(o.changing, id)
 	o.seen[id] = true
 	call := o.hist.Invoke(cid, memberIn{Command: cmd, ID: id})
 	const timeout = 500 * time.Millisecond
+	// A change asked of a leader that hasn't committed an entry of its own
+	// term yet: where config-change-before-noop goes wrong (correct raft
+	// refuses it until then). A marker only, a guidance anchor.
+	if r.getState() == Leader {
+		if t, ok, _ := nd.logs.durableAt(r.getCommitIndex()); !ok || t < r.getCurrentTerm() {
+			h.Sometimes("near miss: a membership change asked before the leader committed its term")
+		}
+	}
 	var f IndexFuture
 	switch cmd {
 	case AddVoter:

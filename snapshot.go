@@ -232,7 +232,19 @@ func (r *Raft) takeSnapshot() (string, error) {
 	}
 
 	// Update the last stable snapshot info.
-	r.setLastSnapshot(snapReq.index, snapReq.term)
+	// DST 6.23: only forward. An InstallSnapshot from the leader can land
+	// while this snapshot is being written (a follower's FSM snapshot at
+	// 15, the leader's at 18, installed and the log compacted through 18);
+	// setting it back to 15 leaves the log starting past the last
+	// snapshot, and once this node leads it can't build an AppendEntries
+	// for a follower needing entry 18: it resends its snapshot forever.
+	// (The fix reads the last snapshot only when on: the read takes a lock,
+	// a scheduling point, which would change the fix-off run.)
+	if !dstbugs.Fix("snapshot-index-only-advances") {
+		r.setLastSnapshot(snapReq.index, snapReq.term)
+	} else if last, _ := r.getLastSnapshot(); snapReq.index > last {
+		r.setLastSnapshot(snapReq.index, snapReq.term)
+	}
 
 	// Compact the logs.
 	if err := r.compactLogs(snapReq.index); err != nil {
