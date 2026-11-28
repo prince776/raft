@@ -342,10 +342,12 @@ func (o *operator) final() (Configuration, error) {
 // hold the leader's committed configuration: a follower behind a slow link
 // lags by its round trips, so a single look would fail a correct cluster.
 func (o *operator) agree(w *dst.World) error {
-	deadline := w.Now().Add(o.c.patience())
+	start := w.Now()
 	for {
 		err := o.agreeNow()
-		if err == nil || w.Now().After(deadline) {
+		// The patience allows for the time a member was paused or its disk
+		// stalled.
+		if err == nil || w.Now().After(start.Add(o.c.patience()+o.c.mostHindered(start, w.Now()))) {
 			return err
 		}
 		w.Sleep(50 * time.Millisecond)

@@ -38,8 +38,10 @@ func (c *simCluster) transfers(w *dst.World, nd *dstNode) {
 		}
 		start := w.Now()
 		err := f.Error()
-		if took := w.Now().Sub(start); took > c.patience() {
-			h.Failf("%s's leadership transfer to %s took %v (bound %v), then: %v", nd.name, target, took, c.patience(), err)
+		// The bound allows for the time the leader was paused or its disk
+		// stalled (a transfer can't finish while the leader's log hangs).
+		if took, held := w.Now().Sub(start), hindered(nd.m, start, w.Now()); took-held > c.patience() {
+			h.Failf("%s's leadership transfer to %s took %v (%v of it hindered; bound %v), then: %v", nd.name, target, took, held, c.patience(), err)
 			return
 		}
 		if err == nil {

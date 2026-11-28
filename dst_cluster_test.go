@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -433,6 +434,48 @@ func dstClusterWith(h *dsttest.Harness, n int, sc dstScenario) []*dstNode {
 // patience is how long the liveness checks wait for the cluster: ten
 // election timeouts, at least 5s. A cluster whose timeouts are drawn long
 // (up to twice raft's defaults) needs seconds for one failed election.
+// hindered is how long, between from and to, m couldn't work: paused, or
+// with a disk stalled (Faults.Gray), overlaps counted once. A bound on how
+// long the machine takes allows for it.
+func hindered(m *dsttest.Machine, from, to time.Time) time.Duration {
+	var ivs []dsttest.Interval
+	for _, iv := range append(m.Pauses(), m.DiskStalls()...) {
+		if iv.To.IsZero() || iv.To.After(to) {
+			iv.To = to // still going on
+		}
+		if iv.From.Before(from) {
+			iv.From = from
+		}
+		if iv.To.After(iv.From) {
+			ivs = append(ivs, iv)
+		}
+	}
+	slices.SortFunc(ivs, func(a, b dsttest.Interval) int { return a.From.Compare(b.From) })
+	var total time.Duration
+	var end time.Time
+	for _, iv := range ivs {
+		if iv.From.Before(end) {
+			iv.From = end
+		}
+		if iv.To.After(iv.From) {
+			total += iv.To.Sub(iv.From)
+			end = iv.To
+		}
+	}
+	return total
+}
+
+// mostHindered is the most any member was hindered between from and to.
+func (c *simCluster) mostHindered(from, to time.Time) time.Duration {
+	var most time.Duration
+	for _, nd := range c.nodes {
+		if d := hindered(nd.m, from, to); d > most { // raft's max shadows the builtin
+			most = d
+		}
+	}
+	return most
+}
+
 func (c *simCluster) patience() time.Duration {
 	if c.knobs == nil {
 		return 5 * time.Second
