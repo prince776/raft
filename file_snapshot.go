@@ -7,11 +7,13 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"github.com/prince776/go-dst-kit/realworld"
 	"hash"
 	"hash/crc64"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -290,6 +292,15 @@ func (f *FileSnapshotStore) getSnapshots() ([]*fileSnapshotMeta, error) {
 		// Try to read the meta data
 		meta, err := f.readMeta(dirName)
 		if err != nil {
+			// DST 6.22: a snapshot whose metadata is missing or malformed
+			// (an incomplete snapshot) is skipped; one the disk failed to
+			// read is not. Skipping it on a transient error forgets durable
+			// state: with the log compacted past it, the node starts empty
+			// and can vote away committed entries.
+			if dstbugs.Fix("snapshot-read-error-fails") && !metaUnusable(err) {
+				f.logger.Error("failed to read metadata", "name", dirName, "error", err)
+				return nil, err
+			}
 			f.logger.Warn("failed to read metadata", "name", dirName, "error", err)
 			continue
 		}
@@ -311,6 +322,16 @@ func (f *FileSnapshotStore) getSnapshots() ([]*fileSnapshotMeta, error) {
 }
 
 // readMeta is used to read the meta data for a given named backup
+// metaUnusable reports whether a metadata read failed because the snapshot
+// is incomplete (meta.json missing, empty, cut short or malformed), not
+// because the disk failed to read it.
+func metaUnusable(err error) bool {
+	var syntax *json.SyntaxError
+	var typ *json.UnmarshalTypeError
+	return errors.Is(err, fs.ErrNotExist) || errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) ||
+		errors.As(err, &syntax) || errors.As(err, &typ)
+}
+
 func (f *FileSnapshotStore) readMeta(name string) (*fileSnapshotMeta, error) {
 	// Open the meta file
 	metaPath := filepath.Join(f.path, name, metaFilePath)

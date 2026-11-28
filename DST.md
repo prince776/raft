@@ -663,6 +663,29 @@ with every fix on. Upstream #635 (open, 2025) asks whether exactly this
 branch of runFollower should use the old configuration; it names no
 failure.
 
+
+### 6.22 A transient read error on a snapshot's metadata makes raft forget it: an empty node votes away committed entries (safety)
+
+`FileSnapshotStore.getSnapshots` skips a snapshot whose meta.json it
+can't read, whatever the error, as if it didn't exist. Right for an
+incomplete snapshot (meta.json missing or malformed, as after 6.19); wrong
+for a read the disk failed. n0 takes snapshot 9-79 and compacts its log
+through 79 (the log is then empty); on its next restart the read of
+9-79's meta.json fails with EIO, raft skips it and finds no other, and
+6.12's check passes (an empty log "follows" anything). n0 starts as an
+empty node with only its term, votes for n1, which lacks committed
+entries 76-79, and n1 leads term 11 without them: "leaders hold every
+committed entry" broken.
+
+Fix switch `snapshot-read-error-fails` (in knownFixes): a metadata read
+that failed for any reason but an incomplete snapshot (not found, EOF,
+malformed JSON) fails the listing, so NewRaft fails and the restart is
+retried, as any start on a failing disk. Found only by guided exploration,
+with 90% of forks striking (go-dst-kit main a31a0bc and later): path
+9016/@14433:.../@22940:...!/@23307:...!, first seed 9001, every other fix
+on; its strikes were a kill and a crash just after two forks. 0 of 300 plain
+seeds with the fix off, 0 with every fix on.
+
 ## 7. The bug benchmark
 
 `dstbench.json`: bugs behind switches (`bug(name)` in `dstbugs*.go`, only

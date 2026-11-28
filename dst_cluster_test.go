@@ -548,7 +548,11 @@ func (s *dstSnapshots) covers(index uint64) bool {
 type logMarker struct{ h *dsttest.Harness }
 
 func newLogMarker(h *dsttest.Harness) hclog.Logger {
-	l := hclog.NewInterceptLogger(&hclog.LoggerOptions{Level: hclog.Off, Output: io.Discard})
+	opts := &hclog.LoggerOptions{Level: hclog.Off, Output: io.Discard}
+	if os.Getenv("DST_RAFT_LOG") != "" { // raft's own log too, for a replay
+		opts = &hclog.LoggerOptions{Level: hclog.Debug, Output: os.Stderr}
+	}
+	l := hclog.NewInterceptLogger(opts)
 	l.RegisterSink(logMarker{h})
 	return l
 }
