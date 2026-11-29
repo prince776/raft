@@ -32,6 +32,7 @@ import (
 	"time"
 
 	"github.com/prince776/go-dst-kit/dsttest"
+	"github.com/prince776/go-dst-kit/experimental/shrink"
 )
 
 func TestDSTPhase4(t *testing.T) {
@@ -266,8 +267,9 @@ func TestDSTPhase4NoReturn(t *testing.T) {
 }
 
 // TestDSTPhase4Shrink shrinks a failing path (DST_PHASE4_PATH, with
-// DST_SWITCHES) with dsttest.Shrink: fewer fault classes, forks and fault
-// phase, failing the same way. Skipped without DST_PHASE4_PATH.
+// DST_SWITCHES) with go-dst-kit's experimental/shrink: fewer fault
+// classes, forks, fault events and fault phase, failing the same way.
+// Skipped without DST_PHASE4_PATH.
 func TestDSTPhase4Shrink(t *testing.T) {
 	ps := os.Getenv("DST_PHASE4_PATH")
 	if ps == "" {
@@ -280,8 +282,8 @@ func TestDSTPhase4Shrink(t *testing.T) {
 	setSwitches(os.Getenv("DST_SWITCHES"))
 	defer setSwitches("")
 	o := dsttest.Options{Faults: phase3Faults, FaultPhase: 10 * time.Second, RecoveryPhase: 10 * time.Second, DeterminismChecks: -1}
-	s := dsttest.Shrink(o, phase3Setup, p, 150)
+	s := shrink.Run(o, phase3Setup, p, 150)
 	t.Logf("%v", s)
 	t.Logf("from: %.200v", s.From.Err)
-	t.Logf("to:   %.200v", s.Result.Err)
+	t.Logf("to:   %.200v", s.Shrunk.Err)
 }
