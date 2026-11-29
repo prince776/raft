@@ -673,6 +673,22 @@ entry before it in the request, or PrevLogTerm). 300 plain seeds: 1 failing
 with it off (seed 11), 0 with every fix on. These are the "log not found"
 panics phase 4's runs counted but couldn't attribute (10c).
 
+*Reproducing it (2026-11-29).* The reproduction is the regression test,
+`TestRaft_FailedAppendAfterTruncationKeepsLastLogStored`
+(dst_upstream_repro_620_test.go): with the fix off, current main still
+leaves the last index at 5 while the store holds through 3. Seed 11 is
+history: it fails at go-dst-kit a5691da (main when it was found) with raft
+4069ffa,
+
+```sh
+DSTSWITCHES=candidate-check-unless-ahead,bootstrap-log-first,snapshot-boundary-fix,snapshot-fallback-needs-log,heartbeat-on-main-thread,transfer-send-stoppable,pipeline-close-on-abort,snapshot-install-rule7,config-only-if-stored,snapshot-dir-synced \
+  go test -tags dstbugs -run '^TestDSTPhase3Sweep$' -dst.seed=11 .   # panics: log not found
+```
+
+and passes with `truncate-sets-last-log` added. From go-dst-kit db197c9 on
+(it merges 5617c11, disk stalls under Gray: new draws and nemesis turns)
+seed 11 is a different run and passes; nothing in raft changed.
+
 
 ### 6.21 A voter that a pending change removes holds the only copy of it and won't run: no leader, ever (liveness; relates to open upstream #635)
 
@@ -713,6 +729,26 @@ fork at an abstract state (9163/@7043:8876064671207717275), from first seed
 with every fix on. Upstream #635 (open, 2025) asks whether exactly this
 branch of runFollower should use the old configuration; it names no
 failure.
+
+*Reproducing it (2026-11-29).* The reproduction is the regression test,
+`TestRaft_RemovedVoterWithNewestLogLetsClusterElect`
+(dst_upstream_repro_621_test.go): with the fix off, current main still
+elects no leader. The path is history: it fails at go-dst-kit 3b4e046
+through 029f0e2 (raft ff95746 needs 3b4e046's Machine.DiskStalls to
+build) with raft ff95746,
+
+```sh
+DST_PHASE4_PATH='9163/@7043:8876064671207717275' \
+DST_SWITCHES=candidate-check-unless-ahead,bootstrap-log-first,snapshot-boundary-fix,snapshot-fallback-needs-log,heartbeat-on-main-thread,transfer-send-stoppable,pipeline-close-on-abort,snapshot-install-rule7,config-only-if-stored,snapshot-dir-synced,truncate-sets-last-log \
+  go test -tags dstbugs -run '^TestDSTPhase4Replay$' -v .   # "the cluster recovers" failed: no leader
+```
+
+and passes with `removed-voter-campaigns` added. From go-dst-kit 52ee6cb on
+it passes: that merges 53ebebf, which restarts a machine after a power loss
+inside I/O during the fault phase. In this path n2 lost power inside I/O
+0.6ms in and, before 53ebebf, stayed down for the whole fault phase; that
+is how n2 was "far behind". (n1 was lost by an ordinary loss fault.) The
+bug doesn't need it, as the test shows.
 
 
 ### 6.22 A transient read error on a snapshot's metadata makes raft forget it: an empty node votes away committed entries (safety)
