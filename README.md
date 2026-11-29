@@ -8,6 +8,19 @@ raft [![Build Status](https://github.com/hashicorp/raft/workflows/ci/badge.svg)]
 [![Pull Requests](https://img.shields.io/github/issues-pr/hashicorp/raft)](https://github.com/hashicorp/raft/pulls)
 ====
 
+> **This fork (branch `dst`)** runs raft under deterministic simulation
+> with [go-dst-kit](https://github.com/prince776/go-dst-kit): whole
+> clusters in one process under crashes, power loss, partitions, gray
+> failure, disk errors and membership changes, each failing run
+> replaying exactly from its seed. It found **15 bugs**, among them a live
+> majority that can never elect a leader, a transient read error that
+> makes a node forget a snapshot and vote away committed entries, and a
+> follower whose snapshot index goes backwards so that, as leader, it
+> resends one snapshot forever. See [DST.md](DST.md) for every finding,
+> how it was found, and how to run the tests;
+> [UPSTREAM-DRAFTS-6.19-6.23.md](UPSTREAM-DRAFTS-6.19-6.23.md) for
+> reports with tests that fail on upstream.
+
 raft is a [Go](http://www.golang.org) library that manages a replicated
 log and can be used with an FSM to manage replicated state machines. It
 is a library for providing [consensus](http://en.wikipedia.org/wiki/Consensus_(computer_science)).

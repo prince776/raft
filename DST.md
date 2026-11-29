@@ -7,9 +7,46 @@ through a `*dst.World`, real in production and simulated in tests, so a
 whole cluster runs in one process, deterministically, under injected
 faults, and any failing run replays exactly from its seed.
 
-Status as of 2026-11-27. Phase 1 (the simulated world and its faults) is
-in progress: items 1 and 2 of 7 are done. Phases 2 to 4 (better tests, then plain
-exploration, then guided exploration) haven't started.
+## Summary (2026-11-29: the adoption is concluded)
+
+All four phases are done: the simulated world and its faults, the checks,
+plain exploration, guided exploration. **15 bugs**, each in section 6 with
+its trace; 14 have a candidate fix behind a `dstbugs` switch (6.3 is a
+question for upstream), and with every fix on a 1000-seed plain hunt is
+clean.
+
+| | Bug | Kind | Upstream |
+|---|---|---|---|
+| [6.1](#61-a-live-majority-that-can-never-elect-a-leader-liveness-bug) | a lagging voter's stale configuration rejects the only candidate that could win: a live majority, no leader ever | liveness | not filed ([draft](UPSTREAM-ISSUE-DRAFT.md), branch `fix/stale-config-vote`) |
+| 6.2 | a crash inside BootstrapCluster leaves a node that can never lead | availability | not filed |
+| 6.3 | a demoted leader shuts down | question | not filed |
+| 6.11 | a follower trips over its own snapshot boundary: livelock, then a panic | liveness | overlaps #697 |
+| 6.12 | an unreadable newest snapshot makes startup panic | availability | not filed |
+| 6.13 | a heartbeat handled off the main loop sets the term back, on disk too | safety | #695 |
+| 6.14 | a transfer stuck on a send: the re-elected leader refuses every write | liveness | #696 |
+| 6.16 | a rejected pipelined append deadlocks replication to that follower | liveness | root cause of #612 |
+| 6.17 | InstallSnapshot keeps a log that conflicts with the snapshot | safety | #697 (rule 7) |
+| 6.18 | a leader keeps a configuration its log never got | safety risk | not filed |
+| 6.19 | the snapshot directory is never fsynced: a power loss drops its files | availability | #744, PR #745 |
+| 6.20 | a failed append after a truncation leaves lastLog naming deleted entries: a panic | availability | a 2016 TODO |
+| 6.21 | a removed voter holds the only copy of a pending change and won't run: no leader ever | liveness | relates to #635 |
+| 6.22 | a transient read error on a snapshot's metadata makes raft forget it; an empty node votes away committed entries | safety | not filed |
+| 6.23 | a follower's snapshot index goes backwards; as leader it resends one snapshot forever | liveness | not filed |
+
+**Upstream:** nothing posted. Drafts: [6.1](UPSTREAM-ISSUE-DRAFT.md) and
+[6.19–6.23](UPSTREAM-DRAFTS-6.19-6.23.md). 6.20–6.23 each have a test on
+upstream's own helpers, no simulation, that fails on upstream main and
+passes with the proposed fix (`dst_upstream_repro*_test.go`; on this fork
+they assert the bug with the fix off and the fix with it on).
+
+**What found them:** plain sweeps found most; guided exploration found
+6.21 and 6.22 only (6.21 from an abstract-state fork; 6.22 from a chain
+of forks with strikes). Guided ties plain on bugs a sweep finds about once in 200
+seeds and wins on rare ones (section 10c).
+
+**Not found:** two planted bugs, commit-previous-term (Raft's Figure 8)
+and config-change-before-noop, by plain, guided, or near-miss signals
+built from their preconditions (10c, eighth measurement).
 
 ## Contents
 
@@ -20,9 +57,12 @@ exploration, then guided exploration) haven't started.
 5. [The tests](#5-the-tests)
 6. [Findings](#6-findings)
 7. [The bug benchmark](#7-the-bug-benchmark)
-8. [Guided exploration so far](#8-guided-exploration-so-far)
+8. [Guided exploration](#8-guided-exploration)
 9. [Known weaknesses](#9-known-weaknesses)
 10. [Plan and open decisions](#10-plan-and-open-decisions)
+    - [10a. Phase 2: checks](#10a-phase-2-checks)
+    - [10b. Phase 3: plain exploration](#10b-phase-3-how-useful-plain-exploration-is)
+    - [10c. Phase 4: guided exploration](#10c-phase-4-guided-exploration)
 11. [How to run](#11-how-to-run)
 
 ## 1. How raft was adapted
@@ -761,31 +801,36 @@ input for phase 2 (scenarios and checks): lease-counts-nonvoters needs a
 check that a leader cut off from a voter majority steps down within its
 lease.
 
-## 8. Guided exploration so far
+## 8. Guided exploration
 
-Built in go-dst-kit (signals: markers, marker order, interleaving pairs;
-failure signatures for reporting). First measurement on raft, every
-signal, 100 runs per cell, distinct failing seeds against the sweep:
-vote-twice 5/13/13 vs 7/27/18 (partitions/everything/4 nodes);
-vote-ignores-log 9/4/7/2 vs 10/3/8/3; accept-stale-leader 8/4/1 vs 7/5/2;
-skip-prev-log-term 2/2/3/3 vs 1/1/5/3; readindex-without-barrier 6/1/6/3
-vs 9/1/6/5. No gain. Per the plan, exploration waits until the world, the
-tests and plain exploration are better.
+The first measurement (2026-11-27, markers, order and pairs only) found
+no gain; the details and every later measurement are in section 10c.
+In short: guided exploration ties a plain sweep on bugs it finds about
+once in 200 seeds (half its runs are forks), and wins on rare ones,
+mostly through strike forks (a fault just after the fork) at progress
+levels, fine abstract states and raft's own log templates as markers. It
+found 6.21 and 6.22, which no plain sweep did. Strike share and fresh
+share stay 0.5; near-miss signals for the two never-found plants gave
+nothing. A failing path shrinks with `TestDSTPhase4Shrink`
+(`dsttest.Shrink`).
 
 ## 9. Known weaknesses
 
-- Snapshots are perfect (in memory, outside the simulation).
-- Clients live in the servers and only use their own node; no forwarding,
-  redirects or retries.
-- Clock skew is far below what raft should tolerate.
-- Timeouts are fixed (defaults / 5, or the defaults in the gray sweeps),
-  never drawn.
-- Not measured: how often a message arrives after a term change (gray
-  failure makes it likely, but nothing counts it).
-- Membership under gray failure runs only with the proposed fixes on
-  (dstbugs build): the default suite has no membership-plus-gray sweep.
-- Several tests are caught on few seeds (skip-prev-log-term 1/50 in its
-  test; the naive ReadIndex 3/50): stable, since seeds are fixed, but thin.
+(Earlier ones fixed in phase 1: snapshots run on the simulated disk,
+clients live on their own machines, timeouts and clock extremes are
+drawn per seed.)
+
+- Two planted bugs were never found (commit-previous-term,
+  config-change-before-noop); both need an interleaving of term changes
+  and membership changes the workloads rarely make.
+- The liveness checks allow for pauses and disk stalls by bounds; a
+  bound too generous hides a slow-recovery bug, one too tight is a false
+  positive (two were found and fixed in phase 4).
+- A real-network test (TCP, real disks) isn't part of this; the
+  simulation's model of fsync and directory durability is go-dst-kit's
+  (docs/fault-model.md there).
+- 6.20–6.23 have upstream-style tests; 6.1–6.19 rely on the simulation
+  traces (6.1 also has its own draft and fix branch).
 
 ## 10. Plan and open decisions
 
@@ -1018,7 +1063,7 @@ differs from the design:
   slow machines, 746 lost segments, 169 resets at heal, 138 slow links,
   23 slow disks.
 
-## 10a. Phase 2: checks (in progress)
+## 10a. Phase 2: checks
 
 Approved order: Raft's core invariants; convergence after the faults;
 leadership transfers (#696); a removed server campaigning (#524); later,
@@ -1205,7 +1250,7 @@ seeds over every fault kind). Phase 4's targets: 6.1, 6.14 (#696), 6.17
 first. Not yet measured: the swarm itself (drawn per seed against
 pinned).
 
-## 10c. Phase 4: guided exploration (first measurement: no gain)
+## 10c. Phase 4: guided exploration
 
 The same combined sweep as phase 3, used as a hunt: 500 plain seeds
 against 500 guided runs (`dsttest.Explore`), on A (upstream raft: every
