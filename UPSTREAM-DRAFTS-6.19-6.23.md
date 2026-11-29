@@ -84,6 +84,114 @@ r.setLastLog(entry.Index-1, prevTerm)
 
 (`i` is the position of `entry` in `a.Entries`.)
 
+### A test that fails on upstream
+
+A lone raft with no configuration (so it never campaigns) plays the
+follower; the test plays the leader, sending AppendEntries over an
+in-memory transport. Its log store's `StoreLogs` fails once, on cue.
+Entries 1–5 (term 1) are stored; then a term-2 entry 4 conflicts, 4–5 are
+deleted, and the store fails. On upstream the last index stays 5 while the
+store holds through 3 (in 20 runs of 20); with the fix it is 3. The test
+checks the cause rather than the panic, which would crash the test binary.
+Imports: `errors`, `sync/atomic`, `testing`.
+
+```go
+// failOnceLogStore is a LogStore whose StoreLogs fails once, when armed:
+// an append the disk refused (an fsync EIO, say).
+type failOnceLogStore struct {
+	LogStore
+	failNext atomic.Bool
+}
+
+var errStoreFailed = errors.New("store failed (test)")
+
+func (s *failOnceLogStore) StoreLogs(logs []*Log) error {
+	if s.failNext.CompareAndSwap(true, false) {
+		return errStoreFailed
+	}
+	return s.LogStore.StoreLogs(logs)
+}
+
+// TestRaft_FailedAppendAfterTruncationKeepsLastLogStored: a follower whose
+// log conflicts with the leader's deletes the conflicting suffix
+// (DeleteRange), then the store of the leader's entries fails. The handler
+// returns with lastLog still naming the deleted entries (the "TODO:
+// leaving r.getLastLog() in the wrong state if there was a truncation
+// above" in appendEntries). The next AppendEntries commits up to
+// min(LeaderCommitIndex, lastIndex), into the deleted entries, and
+// processLogs panics: "log not found". The test asserts the cause, a last
+// index past what the store holds, rather than crash the test binary.
+// With the fix, lastLog is set to the entry before the suffix once it's
+// deleted.
+//
+// The follower is a lone raft with no configuration, so it never
+// campaigns; the test plays the leader by sending it AppendEntries.
+func TestRaft_FailedAppendAfterTruncationKeepsLastLogStored(t *testing.T) {
+	conf := inmemConfig(t)
+	store := NewInmemStore()
+	logs := &failOnceLogStore{LogStore: store}
+	addr, trans := NewInmemTransport("")
+	conf.LocalID = ServerID(addr)
+	r, err := NewRaft(conf, &MockFSM{}, logs, store, NewInmemSnapshotStore(), trans)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Shutdown()
+
+	leaderAddr, leaderTrans := NewInmemTransport("")
+	leaderTrans.Connect(addr, trans)
+	leader := leaderTrans.EncodePeer("leader", leaderAddr)
+	appendEntries := func(term, prev, prevTerm uint64, entries []*Log, commit uint64) AppendEntriesResponse {
+		t.Helper()
+		req := AppendEntriesRequest{
+			RPCHeader:         RPCHeader{ProtocolVersion: ProtocolVersionMax, ID: []byte("leader"), Addr: leader},
+			Term:              term,
+			PrevLogEntry:      prev,
+			PrevLogTerm:       prevTerm,
+			Entries:           entries,
+			LeaderCommitIndex: commit,
+		}
+		var resp AppendEntriesResponse
+		if err := leaderTrans.AppendEntries(conf.LocalID, addr, &req, &resp); err != nil {
+			t.Fatalf("AppendEntries: %v", err)
+		}
+		return resp
+	}
+	command := func(index, term uint64) *Log {
+		return &Log{Index: index, Term: term, Type: LogCommand, Data: []byte("x")}
+	}
+
+	// Term 1's leader gives the follower entries 1-5 and commits 1-2.
+	if resp := appendEntries(1, 0, 0, []*Log{command(1, 1), command(2, 1), command(3, 1), command(4, 1), command(5, 1)}, 2); !resp.Success {
+		t.Fatal("test setup: the follower refused entries 1-5")
+	}
+	if last := r.getLastIndex(); last != 5 {
+		t.Fatalf("test setup: follower's last index %d, want 5", last)
+	}
+
+	// Term 2's leader holds a different entry 4: the follower deletes 4-5,
+	// then the store of the new entry 4 fails.
+	logs.failNext.Store(true)
+	if resp := appendEntries(2, 3, 1, []*Log{command(4, 2)}, 2); resp.Success {
+		t.Fatal("test setup: the append succeeded although its store failed")
+	}
+	if logs.failNext.Load() {
+		t.Fatal("test setup: the follower never stored the conflicting entry (no truncation happened)")
+	}
+	stored, err := store.LastIndex()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stored != 3 {
+		t.Fatalf("test setup: the store's last index is %d, want 3 (entries 4-5 deleted)", stored)
+	}
+
+	if last := r.getLastIndex(); last > stored {
+		t.Fatalf("after the failed append, the follower's last index is %d but its store holds only through %d: the next commit names deleted entries (processLogs panics: log not found)", last, stored)
+	}
+}
+```
+
 ---
 
 ## 6.21: a voter that a pending change removes holds the only copy of it, and won't campaign: no leader, ever
@@ -147,6 +255,121 @@ pre-vote off, the hazard in this issue stays as it is today.
 In simulation, 1000 seeds with this change and every other fix on: none
 failing. Found only by guided exploration (forking from rare states); a
 plain 1000-seed sweep never reached it.
+
+### A test that fails on upstream
+
+On upstream's own test cluster (`MakeCluster`, real goroutines). The
+delivery is forced, not raced: once `a` and `d` are cut off from `b` and
+`c`, `a`'s `RemoveServer(d)` can reach only `d` (the final replication to
+a server being removed), and the test checks `d` has the entry and `b`
+and `c` don't before shutting `a` down. On upstream no leader is elected
+in 40 election timeouts (in 20 runs of 20); with the fix `d` is elected
+first in every run (each whole test took under 0.9 s). Imports:
+`sync/atomic`, `testing`, `time`.
+
+```go
+// TestRaft_RemovedVoterWithNewestLogLetsClusterElect: voters {a, b, c},
+// a leading, add a fourth voter d. Then a removes d, and the removal
+// reaches d alone: a and d are cut off from b and c first, and a's final
+// replication to a server it removes sends d the entry. a is then lost
+// for good. d holds the newest log, the only copy of the pending change,
+// but its latest configuration excludes it, so runFollower won't let it
+// campaign. b and c, voting by the committed
+// configuration {a, b, c, d}, need three votes, so d's, which the
+// election restriction denies (their logs are behind d's). No leader is
+// ever elected. With the fix (pre-vote on, the default), a voter of the
+// committed configuration may campaign while a change is pending: d wins
+// with b's and c's votes, commits its own removal and steps down, and b
+// or c leads.
+//
+// The delivery is forced, not raced: d is the only peer a can reach once
+// the removal is appended, and the test checks d has it and b and c
+// don't before going on.
+func TestRaft_RemovedVoterWithNewestLogLetsClusterElect(t *testing.T) {
+	conf := inmemConfig(t)
+	c := MakeCluster(3, t, conf)
+	defer c.Close()
+	extra := MakeClusterNoBootstrap(1, t, conf)
+	c.Merge(extra)
+	c.FullyConnect()
+	d := extra.rafts[0]
+
+	a := c.Leader()
+	add := a.AddVoter(d.localID, d.localAddr, 0, 0)
+	if err := add.Error(); err != nil {
+		t.Fatalf("AddVoter: %v", err)
+	}
+	addIdx := add.Index()
+	waitFor := func(what string, cond func() bool) {
+		t.Helper()
+		deadline := time.Now().Add(5 * time.Second)
+		for !cond() {
+			if time.Now().After(deadline) {
+				t.Fatalf("test setup: %s never happened", what)
+			}
+			time.Sleep(5 * time.Millisecond)
+		}
+	}
+	waitFor("every server committing d's addition", func() bool {
+		for _, r := range c.rafts {
+			if r.getCommitIndex() < addIdx {
+				return false
+			}
+		}
+		return true
+	})
+	var others []*Raft // b and c
+	for _, r := range c.rafts {
+		if r != a && r != d {
+			others = append(others, r)
+		}
+	}
+
+	// a and d are cut off from b and c; a removes d, and only d hears it.
+	c.Partition([]ServerAddress{a.localAddr, d.localAddr})
+	remove := a.RemoveServer(d.localID, 0, 0)
+	waitFor("the removal reaching d", func() bool {
+		return a.getLastIndex() > addIdx && d.getLastIndex() == a.getLastIndex()
+	})
+	removeIdx := d.getLastIndex()
+	for _, r := range others {
+		if last := r.getLastIndex(); last >= removeIdx {
+			t.Fatalf("test setup: %s has entry %d (the removal is %d): it should reach d alone", r.localID, last, removeIdx)
+		}
+	}
+
+	// a is lost for good; b, c and d can reach each other again.
+	if err := a.Shutdown().Error(); err != nil {
+		t.Fatalf("shutdown: %v", err)
+	}
+	_ = remove.Error() // the removal never committed under a
+	c.FullyConnect()
+	c.Disconnect(a.localAddr)
+
+	live := []*Raft{others[0], others[1], d}
+	var elected atomic.Value // the first live server seen becoming leader
+	for _, r := range live {
+		r := r
+		r.RegisterObserver(NewObserver(nil, false, func(o *Observation) bool {
+			if s, ok := o.Data.(RaftState); ok && s == Leader {
+				elected.CompareAndSwap(nil, r.localID)
+			}
+			return false // only watching: nothing is sent
+		}))
+		if r.State() == Leader { // before the observer was registered
+			elected.CompareAndSwap(nil, r.localID)
+		}
+	}
+	window := 40 * conf.ElectionTimeout
+	deadline := time.Now().Add(window)
+	for elected.Load() == nil && time.Now().Before(deadline) {
+		time.Sleep(5 * time.Millisecond)
+	}
+	if elected.Load() == nil {
+		t.Fatalf("no leader elected within %v: d (%s) holds the only copy of the removal at %d and won't campaign; b and c need its vote", window, d.localID, removeIdx)
+	}
+}
+```
 
 ---
 
