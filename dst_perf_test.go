@@ -18,6 +18,8 @@ import (
 	"time"
 
 	"github.com/prince776/go-dst-kit/dsttest"
+	"github.com/prince776/go-dst-kit/fault"
+	"github.com/prince776/go-dst-kit/faults"
 )
 
 func cpuTime() time.Duration {
@@ -35,12 +37,12 @@ type perfClass struct {
 // perfClasses are four plain sweeps, as dst_test.go and dst_bugs_test.go
 // define them (kept fixed: the fingerprints are compared across changes).
 func perfClasses() []perfClass {
-	all := dsttest.Faults{Crash: true, Disk: true, Partition: true, Network: true, Pause: true}
+	all := fault.Enable("host.power-loss", "link.cut", "host.pause", "points.latency").Enable(faults.Disk...).Enable(faults.Network...)
 	return []perfClass{
 		{"Everything", dstOpts(all), func(h *dsttest.Harness) { sweepCluster(h, 5) }},
-		{"DiskErrors", dstOpts(dsttest.Faults{Crash: true, Disk: true, DiskErrors: true}), func(h *dsttest.Harness) { sweepCluster(h, 5) }},
-		{"Membership", dstOpts(dsttest.Faults{Crash: true, Disk: true, Partition: true, Network: true, Loss: true}), func(h *dsttest.Harness) { membershipCluster(h, true) }},
-		{"Gray", dstOpts(dsttest.Faults{Crash: true, Disk: true, Partition: true, Network: true, Pause: true, Gray: true}), func(h *dsttest.Harness) {
+		{"DiskErrors", dstOpts(fault.Enable("host.power-loss", "disk.full", "disk.errors", "points.latency").Enable(faults.Disk...)), func(h *dsttest.Harness) { sweepCluster(h, 5) }},
+		{"Membership", dstOpts(fault.Enable("host.power-loss", "link.cut", "host.lose", "points.latency").Enable(faults.Disk...).Enable(faults.Network...)), func(h *dsttest.Harness) { membershipCluster(h, true) }},
+		{"Gray", dstOpts(fault.Enable("host.power-loss", "link.cut", "host.pause", "points.latency").Enable(faults.Disk...).Enable(faults.Network...).Enable(faults.Gray...)), func(h *dsttest.Harness) {
 			newCluster(h, clusterSpec{voters: 5, defaultTimeouts: true, drawConfig: true})
 		}},
 	}

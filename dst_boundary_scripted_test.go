@@ -13,6 +13,7 @@ import (
 
 	"github.com/prince776/go-dst-kit/dst"
 	"github.com/prince776/go-dst-kit/dsttest"
+	"github.com/prince776/go-dst-kit/fault"
 )
 
 // The snapshot boundary (DST.md 6.11), scripted with raft's own test
@@ -407,7 +408,7 @@ func removedCampaignScript(preVoteOff, demote bool) func(h *dsttest.Harness) {
 // term without pre-vote (the scenario wouldn't test anything).
 func TestRemovedServerCampaigns(t *testing.T) {
 	defer setSwitches("")
-	o := dstOpts(dsttest.Faults{})
+	o := dstOpts(fault.Mix{})
 	o.Seeds, o.KeepGoing, o.DeterminismChecks = 20, true, -1
 	for _, c := range []struct {
 		name               string

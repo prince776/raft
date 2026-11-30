@@ -149,7 +149,7 @@ func snapStoreContract(h *dsttest.Harness, retain int, noSync bool) {
 	h.Expect("recovered with a snapshot in flight")
 }
 
-// diskError reports a disk error (Faults.DiskErrors): a full disk or EIO.
+// diskError reports a disk error (disk.full and disk.errors): a full disk or EIO.
 // FileSnapshotStore's constructor wraps errors with %v (losing errors.Is),
 // so the message is checked too.
 func diskError(err error) bool {
@@ -179,7 +179,8 @@ func TestDSTSnapshotStoreContract(t *testing.T) {
 	withErrors := storeOpts()
 	// Kills too: a failed write's bytes stay in the page cache, which a
 	// restarted process reads.
-	withErrors.Faults.DiskErrors, withErrors.Faults.Kill = true, true
+	withErrors.Faults = withErrors.Faults.Enable("disk.full", "disk.errors")
+	withErrors.Faults = withErrors.Faults.Enable("process.kill", "points.latency")
 	dsttest.Run(t, withErrors, func(h *dsttest.Harness) {
 		snapStoreContract(h, 1, false)
 		h.Expect("a snapshot call failed on the disk")

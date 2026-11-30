@@ -32,12 +32,12 @@ type clusterSpec struct {
 	spares   int // machines that start empty, outside the cluster, for the operator to add
 	scenario dstScenario
 	// operator runs membership changes (dst_operator_test.go), and takes
-	// tickets for machines the runner loses for good (Faults.Loss).
+	// tickets for machines the runner loses for good (host.lose).
 	operator bool
 	// defaultTimeouts runs raft with its own default timeouts (heartbeat
 	// and election 1s, lease 500ms, commit 50ms) instead of a fifth of
 	// them. Raft needs round trips well under its election timeout; slow
-	// links (Faults.Gray) can take longer than a fifth of the defaults.
+	// links (faults.Gray) can take longer than a fifth of the defaults.
 	defaultTimeouts bool
 	// drawConfig draws raft's configuration per seed (raftKnobs), the
 	// same on every node; otherwise it is dstConfig's, fixed.
@@ -375,7 +375,7 @@ func (c *simCluster) boot(nd *dstNode, w *dst.World, initial []Server) {
 	if !retry("start raft", func() (err error) {
 		r, err = NewRaft(conf, nd.fsm, nd.logs, nd.logs, nd.snaps, trans)
 		if err != nil && (strings.Contains(err.Error(), "failed to load any existing snapshots") ||
-			strings.Contains(err.Error(), "a later snapshot couldn't be read")) && c.h.Swarm().ReadErrProb > 0 {
+			strings.Contains(err.Error(), "a later snapshot couldn't be read")) && c.h.Rate("disk.errors.read") > 0 {
 			return fmt.Errorf("%w (%v)", syscall.EIO, err)
 		}
 		return err
@@ -435,11 +435,11 @@ func dstClusterWith(h *dsttest.Harness, n int, sc dstScenario) []*dstNode {
 // election timeouts, at least 5s. A cluster whose timeouts are drawn long
 // (up to twice raft's defaults) needs seconds for one failed election.
 // hindered is how long, between from and to, m couldn't work: paused, or
-// with a disk stalled (Faults.Gray), overlaps counted once. A bound on how
+// with a disk stalled (faults.Gray), overlaps counted once. A bound on how
 // long the machine takes allows for it.
 func hindered(m *dsttest.Machine, from, to time.Time) time.Duration {
 	var ivs []dsttest.Interval
-	for _, iv := range append(m.Pauses(), m.DiskStalls()...) {
+	for _, iv := range append(m.Timeline().Of(dsttest.Paused).Intervals(), m.Timeline().Of(dsttest.Stalled).Intervals()...) {
 		if iv.To.IsZero() || iv.To.After(to) {
 			iv.To = to // still going on
 		}

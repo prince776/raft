@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"github.com/prince776/go-dst-kit/dst"
+	"github.com/prince776/go-dst-kit/fault"
+	"github.com/prince776/go-dst-kit/faults"
 
 	"github.com/prince776/go-dst-kit/dsttest"
 )
@@ -32,22 +34,22 @@ func TestDSTChecksCatchBugs(t *testing.T) {
 	for _, c := range []struct {
 		bug    string
 		checks []string // any of them
-		faults dsttest.Faults
+		faults fault.Mix
 		nodes  int
 	}{
 		// One vote per term sees a second vote before a second leader.
-		{"vote-twice", []string{"one vote per term"}, dsttest.Faults{Crash: true, Disk: true, Partition: true, Network: true}, 4},
-		{"skip-prev-log-term", []string{"logs match"}, dsttest.Faults{Crash: true, Disk: true, Partition: true, Network: true, Pause: true}, 5},
-		{"vote-ignores-log", []string{"leaders hold every committed entry"}, dsttest.Faults{Crash: true, Disk: true, Partition: true, Network: true}, 5},
+		{"vote-twice", []string{"one vote per term"}, fault.Enable("host.power-loss", "link.cut", "points.latency").Enable(faults.Disk...).Enable(faults.Network...), 4},
+		{"skip-prev-log-term", []string{"logs match"}, fault.Enable("host.power-loss", "link.cut", "host.pause", "points.latency").Enable(faults.Disk...).Enable(faults.Network...), 5},
+		{"vote-ignores-log", []string{"leaders hold every committed entry"}, fault.Enable("host.power-loss", "link.cut", "points.latency").Enable(faults.Disk...).Enable(faults.Network...), 5},
 		// Step 2: a follower that never applies is seen only here.
-		{"follower-ignores-commit", []string{"every member catches up"}, dsttest.Faults{Crash: true}, 3},
+		{"follower-ignores-commit", []string{"every member catches up"}, fault.Enable("host.power-loss", "points.latency"), 3},
 		// Step 3: a transfer flag that sticks (#696's class) leaves a leader
 		// refusing writes; seeds with "leadership transfers" on.
-		{"transfer-flag-sticks,transfer-send-stoppable", []string{"the cluster recovers"}, dsttest.Faults{Crash: true, Partition: true}, 3},
+		{"transfer-flag-sticks,transfer-send-stoppable", []string{"the cluster recovers"}, fault.Enable("host.power-loss", "link.cut", "points.latency"), 3},
 		// The term check is strict only with 6.13's fix on.
-		{"forget-term-on-restart,heartbeat-on-main-thread", []string{"terms never go back"}, dsttest.Faults{Crash: true, Disk: true}, 3},
+		{"forget-term-on-restart,heartbeat-on-main-thread", []string{"terms never go back"}, fault.Enable("host.power-loss", "points.latency").Enable(faults.Disk...), 3},
 		{"accept-stale-leader", []string{"leaders hold every committed entry", "the clients' history is linearizable", "acknowledged writes survive", "the nodes applied the same sequence"},
-			dsttest.Faults{Partition: true, Network: true}, 3},
+			fault.Enable("link.cut").Enable(faults.Network...), 3},
 	} {
 		t.Run(c.bug, func(t *testing.T) {
 			setSwitches(c.bug)
@@ -133,7 +135,7 @@ func quorumScript(h *dsttest.Harness) {
 // a lost write), or fails without it (the script itself breaks correct
 // raft, so it proves nothing about the bug).
 func TestDSTQuorumOffByOneScripted(t *testing.T) {
-	o := dstOpts(dsttest.Faults{})
+	o := dstOpts(fault.Mix{})
 	o.Seeds, o.KeepGoing, o.DeterminismChecks = 20, true, -1
 	setSwitches("")
 	if rep := dsttest.Sweep(o, quorumScript); len(rep.Failed) > 0 {
@@ -223,7 +225,7 @@ func staleConfigScript(h *dsttest.Harness) {
 // cause) or with the proposed fix (the checks only when the candidate's
 // log isn't ahead: UPSTREAM-ISSUE-DRAFT.md), or the script didn't run.
 func TestDSTStaleConfigStall(t *testing.T) {
-	o := dstOpts(dsttest.Faults{})
+	o := dstOpts(fault.Mix{})
 	o.Seeds, o.KeepGoing, o.DeterminismChecks = 20, true, -1
 	setSwitches("")
 	rep := dsttest.Sweep(o, staleConfigScript)
@@ -307,7 +309,7 @@ func TestBootstrapCrash(t *testing.T) {
 func TestDSTMembershipGrayFixed(t *testing.T) {
 	setSwitches(knownFixes)
 	defer setSwitches("")
-	dsttest.Run(t, dstOpts(dsttest.Faults{Crash: true, Disk: true, Partition: true, Network: true, Loss: true, Gray: true}),
+	dsttest.Run(t, dstOpts(fault.Enable("host.power-loss", "link.cut", "host.lose", "points.latency").Enable(faults.Disk...).Enable(faults.Network...).Enable(faults.Gray...)),
 		func(h *dsttest.Harness) { membershipClusterWith(h, true, true) })
 }
 
@@ -319,7 +321,7 @@ func TestDSTMembershipGrayFixed(t *testing.T) {
 func TestDSTDiskErrorsFixed(t *testing.T) {
 	setSwitches(knownFixes)
 	defer setSwitches("")
-	dsttest.Run(t, dstOpts(dsttest.Faults{Crash: true, Disk: true, DiskErrors: true}),
+	dsttest.Run(t, dstOpts(fault.Enable("host.power-loss", "disk.full", "disk.errors", "points.latency").Enable(faults.Disk...)),
 		func(h *dsttest.Harness) { sweepCluster(h, 5) })
 }
 
@@ -357,7 +359,7 @@ const knownFixes = "candidate-check-unless-ahead,bootstrap-log-first,snapshot-bo
 func TestDSTMembershipFixed(t *testing.T) {
 	setSwitches(knownFixes)
 	defer setSwitches("")
-	dsttest.Run(t, dstOpts(dsttest.Faults{Crash: true, Disk: true, Partition: true, Network: true, Loss: true}),
+	dsttest.Run(t, dstOpts(fault.Enable("host.power-loss", "link.cut", "host.lose", "points.latency").Enable(faults.Disk...).Enable(faults.Network...)),
 		func(h *dsttest.Harness) { membershipCluster(h, true) })
 }
 
@@ -380,7 +382,7 @@ func TestDSTSnapshotBoundary(t *testing.T) {
 	defer setSwitches("")
 	sweep := func(bug string) dsttest.Report {
 		setSwitches(bug)
-		o := dstOpts(dsttest.Faults{Crash: true, Disk: true, Partition: true, Network: true, Pause: true})
+		o := dstOpts(fault.Enable("host.power-loss", "link.cut", "host.pause", "points.latency").Enable(faults.Disk...).Enable(faults.Network...))
 		o.Seeds, o.KeepGoing, o.DeterminismChecks = 400, true, -1
 		return dsttest.Sweep(o, func(h *dsttest.Harness) {
 			newCluster(h, clusterSpec{voters: 5, drawConfig: true, forceTrailing: true, forceTrailingLogs: 0})
@@ -402,7 +404,7 @@ func TestDSTSnapshotBoundary(t *testing.T) {
 func TestDSTCatchesEntryAppliedTwice(t *testing.T) {
 	setSwitches("apply-entry-twice")
 	defer setSwitches("")
-	o := dstOpts(dsttest.Faults{})
+	o := dstOpts(fault.Mix{})
 	o.Seeds, o.KeepGoing, o.DeterminismChecks = 20, true, -1
 	rep := dsttest.Sweep(o, func(h *dsttest.Harness) { sweepCluster(h, 3) })
 	caught := 0
@@ -527,7 +529,7 @@ func manualRecoveryScript(noWhiteBox bool) func(h *dsttest.Harness) {
 // on any seed, or quorum-off-by-one loses none on any seed.
 func TestDSTManualRecovery(t *testing.T) {
 	defer setSwitches("")
-	o := dstOpts(dsttest.Faults{Crash: true, Network: true})
+	o := dstOpts(fault.Enable("host.power-loss", "points.latency").Enable(faults.Network...))
 	o.Seeds, o.KeepGoing, o.DeterminismChecks = 50, true, -1
 	setSwitches("")
 	if rep := dsttest.Sweep(o, manualRecoveryScript(false)); !rep.OK() {

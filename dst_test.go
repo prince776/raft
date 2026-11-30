@@ -8,21 +8,23 @@ import (
 	"time"
 
 	"github.com/prince776/go-dst-kit/dsttest"
+	"github.com/prince776/go-dst-kit/fault"
+	"github.com/prince776/go-dst-kit/faults"
 )
 
-func dstOpts(f dsttest.Faults) dsttest.Options {
+func dstOpts(f fault.Mix) dsttest.Options {
 	return dsttest.Options{Seeds: 50, Faults: f, FaultPhase: 10 * time.Second, RecoveryPhase: 10 * time.Second}
 }
 
 // TestDSTSmoke: three nodes, scheduling only.
 func TestDSTSmoke(t *testing.T) {
-	dsttest.Run(t, dstOpts(dsttest.Faults{}), func(h *dsttest.Harness) { sweepCluster(h, 3) })
+	dsttest.Run(t, dstOpts(fault.Mix{}), func(h *dsttest.Harness) { sweepCluster(h, 3) })
 }
 
 // TestDSTCrashes: nodes crash and restart; their disks lose what wasn't
 // fsynced, tear writes and lose power mid-call.
 func TestDSTCrashes(t *testing.T) {
-	dsttest.Run(t, dstOpts(dsttest.Faults{Crash: true, Disk: true}), func(h *dsttest.Harness) {
+	dsttest.Run(t, dstOpts(fault.Enable("host.power-loss", "points.latency").Enable(faults.Disk...)), func(h *dsttest.Harness) {
 		sweepCluster(h, 3)
 		h.Expect("an FSM was restored from a snapshot")
 	})
@@ -31,13 +33,13 @@ func TestDSTCrashes(t *testing.T) {
 // TestDSTPartitions: the network partitions (sometimes one way), with
 // latency spikes and connection resets.
 func TestDSTPartitions(t *testing.T) {
-	dsttest.Run(t, dstOpts(dsttest.Faults{Partition: true, Network: true}), func(h *dsttest.Harness) { sweepCluster(h, 3) })
+	dsttest.Run(t, dstOpts(fault.Enable("link.cut").Enable(faults.Network...)), func(h *dsttest.Harness) { sweepCluster(h, 3) })
 }
 
 // TestDSTEverything: crashes, disk faults, partitions, pauses and network
 // faults at once, five nodes.
 func TestDSTEverything(t *testing.T) {
-	dsttest.Run(t, dstOpts(dsttest.Faults{Crash: true, Disk: true, Partition: true, Network: true, Pause: true}),
+	dsttest.Run(t, dstOpts(fault.Enable("host.power-loss", "link.cut", "host.pause", "points.latency").Enable(faults.Disk...).Enable(faults.Network...)),
 		func(h *dsttest.Harness) { sweepCluster(h, 5) })
 }
 
@@ -48,7 +50,7 @@ func TestDSTEverything(t *testing.T) {
 // makes raft fall back to the older one and panic (DST.md 6.12), left to
 // TestDSTDiskErrorsFixed (dstbugs).
 func TestDSTDiskErrors(t *testing.T) {
-	dsttest.Run(t, dstOpts(dsttest.Faults{Crash: true, Disk: true, DiskErrors: true}),
+	dsttest.Run(t, dstOpts(fault.Enable("host.power-loss", "disk.full", "disk.errors", "points.latency").Enable(faults.Disk...)),
 		func(h *dsttest.Harness) {
 			newCluster(h, clusterSpec{voters: 5, drawConfig: true, clients: 2, oneSnapshot: true})
 		})
@@ -57,7 +59,7 @@ func TestDSTDiskErrors(t *testing.T) {
 // TestDSTFourNodes: an even-sized cluster (its quorum is 3 of 4, not
 // half), with crashes and partitions.
 func TestDSTFourNodes(t *testing.T) {
-	dsttest.Run(t, dstOpts(dsttest.Faults{Crash: true, Disk: true, Partition: true, Network: true}),
+	dsttest.Run(t, dstOpts(fault.Enable("host.power-loss", "link.cut", "points.latency").Enable(faults.Disk...).Enable(faults.Network...)),
 		func(h *dsttest.Harness) { sweepCluster(h, 4) })
 }
 
@@ -68,7 +70,7 @@ func membershipCluster(h *dsttest.Harness, loss bool) *simCluster {
 	return membershipClusterWith(h, false, loss)
 }
 
-// loss: the sweep loses servers for good (Faults.Loss), which the
+// loss: the sweep loses servers for good (host.lose), which the
 // operator replaces.
 func membershipClusterWith(h *dsttest.Harness, defaultTimeouts, loss bool) *simCluster {
 	return membershipClusterSpec(h, loss, clusterSpec{defaultTimeouts: defaultTimeouts})
@@ -93,7 +95,7 @@ func membershipClusterSpec(h *dsttest.Harness, loss bool, spec clusterSpec) *sim
 // left to TestDSTMembershipFixed (dstbugs build): with them, correct raft
 // stalls on some seeds (the stale-configuration stall, DST.md 6.1).
 func TestDSTMembership(t *testing.T) {
-	dsttest.Run(t, dstOpts(dsttest.Faults{Crash: true, Disk: true, Partition: true, Network: true}),
+	dsttest.Run(t, dstOpts(fault.Enable("host.power-loss", "link.cut", "points.latency").Enable(faults.Disk...).Enable(faults.Network...)),
 		func(h *dsttest.Harness) { membershipCluster(h, false) })
 }
 
@@ -103,7 +105,7 @@ func TestDSTMembership(t *testing.T) {
 // timeouts: slow links take longer than a fifth of them (with the fifth,
 // 6 of 200 seeds never recovered, and all 6 did with the defaults).
 func TestDSTGray(t *testing.T) {
-	dsttest.Run(t, dstOpts(dsttest.Faults{Crash: true, Disk: true, Partition: true, Network: true, Pause: true, Gray: true}),
+	dsttest.Run(t, dstOpts(fault.Enable("host.power-loss", "link.cut", "host.pause", "points.latency").Enable(faults.Disk...).Enable(faults.Network...).Enable(faults.Gray...)),
 		func(h *dsttest.Harness) {
 			newCluster(h, clusterSpec{voters: 5, defaultTimeouts: true, drawConfig: true})
 		})
@@ -116,7 +118,7 @@ func TestDSTGray(t *testing.T) {
 // its randomized timeouts should keep it live. (Phase 1 item 6: up to 40%
 // drift passed 100 seeds too.)
 func TestDSTClocks(t *testing.T) {
-	o := dstOpts(dsttest.Faults{Crash: true, Disk: true, Partition: true, Network: true, Pause: true})
+	o := dstOpts(fault.Enable("host.power-loss", "link.cut", "host.pause", "points.latency").Enable(faults.Disk...).Enable(faults.Network...))
 	o.Clock = dsttest.ClockOptions{MaxOffset: time.Hour, MaxDrift: 0.2}
 	dsttest.Run(t, o, func(h *dsttest.Harness) { sweepCluster(h, 5) })
 }
@@ -129,7 +131,7 @@ func TestDSTClocks(t *testing.T) {
 // before its writes are durable), crashes lose acknowledged writes, and
 // the checks catch it. Fails if no seed does.
 func TestDSTCatchesUnsyncedStore(t *testing.T) {
-	o := dstOpts(dsttest.Faults{Crash: true, Disk: true})
+	o := dstOpts(fault.Enable("host.power-loss", "points.latency").Enable(faults.Disk...))
 	o.KeepGoing, o.DeterminismChecks = true, -1
 	rep := dsttest.Sweep(o, func(h *dsttest.Harness) { dstClusterWith(h, 3, dstScenario{noSync: true}) })
 	if len(rep.Failed) == 0 {
@@ -143,7 +145,7 @@ func TestDSTCatchesUnsyncedStore(t *testing.T) {
 // entry in its own term, when that index can lag writes already
 // acknowledged. Fails if no seed catches it.
 func TestDSTCatchesNaiveReadIndex(t *testing.T) {
-	o := dstOpts(dsttest.Faults{Crash: true, Disk: true, Partition: true, Network: true, Pause: true})
+	o := dstOpts(fault.Enable("host.power-loss", "link.cut", "host.pause", "points.latency").Enable(faults.Disk...).Enable(faults.Network...))
 	o.KeepGoing, o.DeterminismChecks = true, -1
 	rep := dsttest.Sweep(o, func(h *dsttest.Harness) { dstClusterWith(h, 3, dstScenario{naiveReadIndex: true}) })
 	if len(rep.Failed) == 0 {

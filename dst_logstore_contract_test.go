@@ -11,6 +11,8 @@ import (
 
 	"github.com/prince776/go-dst-kit/dst"
 	"github.com/prince776/go-dst-kit/dsttest"
+	"github.com/prince776/go-dst-kit/fault"
+	"github.com/prince776/go-dst-kit/faults"
 )
 
 // storeModel is what a dstLogStore holds: entries by index (term and
@@ -110,7 +112,7 @@ func storeContract(h *dsttest.Harness, sc dstScenario) {
 			pending = &c
 			// A crash ends this goroutine inside the call: it doesn't return.
 			if err := c.do(s); err != nil {
-				// A disk error (Faults.DiskErrors): the call failed, so it
+				// A disk error (disk.full and disk.errors): the call failed, so it
 				// must leave no trace, now or after a crash.
 				if !errors.Is(err, syscall.ENOSPC) && !errors.Is(err, syscall.EIO) {
 					h.Fail(fmt.Errorf("%s: %v", c.name, err))
@@ -180,7 +182,7 @@ func deleteCall(lo, hi uint64) storeCall {
 }
 
 func storeOpts() dsttest.Options {
-	return dsttest.Options{Seeds: 200, Faults: dsttest.Faults{Crash: true, Disk: true},
+	return dsttest.Options{Seeds: 200, Faults: fault.Enable("host.power-loss", "points.latency").Enable(faults.Disk...),
 		FaultPhase: 5 * time.Second, RecoveryPhase: time.Second}
 }
 
@@ -194,7 +196,8 @@ func TestDSTLogStoreContract(t *testing.T) {
 	withErrors := storeOpts()
 	// Kills too: a failed write's bytes stay in the page cache, which a
 	// restarted process reads (fsyncgate's other half).
-	withErrors.Faults.DiskErrors, withErrors.Faults.Kill = true, true
+	withErrors.Faults = withErrors.Faults.Enable("disk.full", "disk.errors")
+	withErrors.Faults = withErrors.Faults.Enable("process.kill", "points.latency")
 	dsttest.Run(t, withErrors, func(h *dsttest.Harness) {
 		storeContract(h, dstScenario{})
 		h.Expect("a store call failed on the disk")

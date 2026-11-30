@@ -33,6 +33,7 @@ import (
 	"time"
 
 	"github.com/prince776/go-dst-kit/dsttest"
+	"github.com/prince776/go-dst-kit/fault"
 )
 
 // The run's size: a bug gets at most phase3BugSeeds seeds and stops at
@@ -48,8 +49,7 @@ const (
 // seed, raft's default timeouts under gray failure (slow links outlast a
 // fifth of them).
 func phase3Setup(h *dsttest.Harness) {
-	sw := h.Swarm()
-	gray := sw.SlowLinkShare > 0 || sw.LossyLinkShare > 0 || sw.SlowMachineShare > 0 || sw.SlowDiskShare > 0
+	gray := h.Rate("link.slow") > 0 || h.Rate("link.lossy") > 0 || h.On("host.slow") || h.Rate("disk.slow") > 0
 	r := h.World().Rand().Stream("phase3 shape")
 	spec := clusterSpec{defaultTimeouts: gray}
 	// TrailingLogs 0 on a quarter of seeds: raft accepts it, and 6.11
@@ -73,9 +73,10 @@ func phase3Setup(h *dsttest.Harness) {
 
 // phase3Faults: every fault class, server loss included (only membership
 // seeds accept a loss).
-var phase3Faults = func() dsttest.Faults {
+var phase3Faults = func() fault.Mix {
 	f := dsttest.AllFaults
-	f.Loss, f.Kill = true, true
+	f = f.Enable("host.lose")
+	f = f.Enable("process.kill", "points.latency")
 	return f
 }()
 

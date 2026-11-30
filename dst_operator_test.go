@@ -3,7 +3,7 @@ package raft
 // The membership operator of a simulated cluster (dst_cluster_test.go):
 // what Consul's autopilot or a person does with raft's membership API.
 // It runs on every node and acts while its node leads, one change at a
-// time: it replaces servers the runner lost for good (Faults.Loss; it is
+// time: it replaces servers the runner lost for good (host.lose; it is
 // told by a ticket, as a person is by an alert), keeps the voter count at
 // the cluster's size by adding spares as non-voters and promoting them
 // once healthy (up and caught up, as autopilot does), and otherwise makes
