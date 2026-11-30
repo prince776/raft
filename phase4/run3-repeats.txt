@@ -1,0 +1,35 @@
+== first seed 1001
+    dst_phase4_test.go:109: A (upstream raft), plain (by "states"): 500 runs (0 forks, 0.0 forks deep), 28 failing (0 inconclusive apart), 7 distinct, 426 abstract states, cpu 82s
+    dst_phase4_test.go:112:     run    2 first,  16 runs: terms never go back | invariant "terms never go back" broken: nN's term went back from N to N
+    dst_phase4_test.go:112:     run  127 first,   4 runs: every member catches up | final check "every member catches up" failed: N after the faults ended, [nN] haven't applied the leader's commit ind
+    dst_phase4_test.go:112:     run  152 first,   3 runs: the members agree on the configuration | final check "the members agree on the configuration" failed: nN's committed configuration [{Voter nN 
+    dst_phase4_test.go:112:     run  185 first,   1 runs: the members agree on the configuration | final check "the members agree on the configuration" failed: nN's committed configuration [{Nonvoter 
+    dst_phase4_test.go:112:     run  221 first,   2 runs: the cluster recovers | final check "the cluster recovers" failed: no leader N after the faults ended:
+    dst_phase4_test.go:112:     run  372 first,   1 runs: other: goroutine n9/n9.main#902 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:112:     run  448 first,   1 runs: other: goroutine n1/n1.main#406 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:109: A (upstream raft), guided (by "states"): 500 runs (349 forks, 2.1 forks deep), 32 failing (0 inconclusive apart), 4 distinct, 457 abstract states, cpu 171s
+    dst_phase4_test.go:112:     run    2 first,  28 runs: terms never go back | invariant "terms never go back" broken: nN's term went back from N to N
+    dst_phase4_test.go:112:     run   42 first,   1 runs: other: goroutine n0/n0.main#336 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:112:     run   55 first,   1 runs: other: goroutine n2/n2.main#522 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:112:     run  402 first,   2 runs: every member catches up | final check "every member catches up" failed: N after the faults ended, [nN] haven't applied the leader's commit ind
+ok  	github.com/hashicorp/raft	113.278s
+== first seed 2001
+    dst_phase4_test.go:109: A (upstream raft), plain (by "states"): 500 runs (0 forks, 0.0 forks deep), 30 failing (0 inconclusive apart), 11 distinct, 421 abstract states, cpu 68s
+    dst_phase4_test.go:112:     run    4 first,   2 runs: the cluster recovers | final check "the cluster recovers" failed: no leader N after the faults ended:
+    dst_phase4_test.go:112:     run    8 first,  12 runs: terms never go back | invariant "terms never go back" broken: nN's term went back from N to N
+    dst_phase4_test.go:112:     run   74 first,   2 runs: the cluster recovers | final check "the cluster recovers" failed: the probe write through nN failed: leadership transfer in progress
+    dst_phase4_test.go:112:     run   77 first,   7 runs: every member catches up | final check "every member catches up" failed: N after the faults ended, [nN] haven't applied the leader's commit ind
+    dst_phase4_test.go:112:     run  119 first,   1 runs: other: goroutine n2/n2.main#451 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:112:     run  149 first,   1 runs: every member catches up | final check "every member catches up" failed: N after the faults ended, [nN nN] haven't applied the leader's commit 
+    dst_phase4_test.go:112:     run  215 first,   1 runs: other: goroutine n9/n9.main#1275 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:112:     run  216 first,   1 runs: other: goroutine n5/n5.main#625 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:112:     run  358 first,   1 runs: the members agree on the configuration | final check "the members agree on the configuration" failed: nN's committed configuration [{Voter nN 
+    dst_phase4_test.go:112:     run  376 first,   1 runs: other: goroutine n1/n1.main#521 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:112:     run  498 first,   1 runs: other: goroutine n0/n0.main#662 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:109: A (upstream raft), guided (by "states"): 500 runs (357 forks, 1.9 forks deep), 23 failing (0 inconclusive apart), 5 distinct, 392 abstract states, cpu 74s
+    dst_phase4_test.go:112:     run    4 first,   1 runs: the cluster recovers | final check "the cluster recovers" failed: no leader N after the faults ended:
+    dst_phase4_test.go:112:     run    8 first,  18 runs: terms never go back | invariant "terms never go back" broken: nN's term went back from N to N
+    dst_phase4_test.go:112:     run  204 first,   1 runs: the cluster recovers | final check "the cluster recovers" failed: the probe write through nN failed: leadership transfer in progress
+    dst_phase4_test.go:112:     run  210 first,   2 runs: every member catches up | final check "every member catches up" failed: N after the faults ended, [nN] haven't applied the leader's commit ind
+    dst_phase4_test.go:112:     run  392 first,   1 runs: other: goroutine n2/n2.main#451 panicked | goroutine nN/nN.main#N panicked: log not found
+ok  	github.com/hashicorp/raft	53.590s

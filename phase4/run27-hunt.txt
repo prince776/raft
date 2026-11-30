@@ -1,0 +1,2 @@
+none, plain (by ""): 1000 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 430 abstract states, cpu 192s
+fix-off:snapshot-index-only-advances, plain (by ""): 1000 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 427 abstract states, cpu 185s

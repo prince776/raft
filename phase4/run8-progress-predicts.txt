@@ -1,0 +1,7 @@
+    dst_phase4_forks_test.go:129: progress: largest commit lag                            top tenth (>= 162) fail 9/100 (9.0%), overall 4.2%
+    dst_phase4_forks_test.go:129: progress: ms with a configuration change uncommitted    top tenth (>= 12752) fail 2/100 (2.0%), overall 4.2%
+    dst_phase4_forks_test.go:129: progress: ms with a log gapped after its snapshot       top tenth (>= 0) fail 3/100 (3.0%), overall 4.2%
+    dst_phase4_forks_test.go:129: progress: ms without a leader                           top tenth (>= 10027) fail 1/100 (1.0%), overall 4.2%
+    dst_phase4_forks_test.go:129: progress: stress conditions at once                     top tenth (>= 6) fail 8/100 (8.0%), overall 4.2%
+    dst_phase4_forks_test.go:129: progress: term spread                                   top tenth (>= 7) fail 7/100 (7.0%), overall 4.2%
+ok  	github.com/hashicorp/raft	59.831s

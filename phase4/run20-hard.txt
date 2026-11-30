@@ -1,0 +1,34 @@
+== plain, 1000 seeds from 1, keep going
+fix-off:snapshot-boundary-fix, plain (by ""): 1000 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 467 abstract states, cpu 112s
+commit-previous-term, plain (by ""): 1000 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 458 abstract states, cpu 131s
+fix-off:snapshot-install-rule7, plain (by ""): 1000 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 442 abstract states, cpu 133s
+config-change-before-noop, plain (by ""): 1000 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 453 abstract states, cpu 135s
+fix-off:candidate-check-unless-ahead, plain (by ""): 1000 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 447 abstract states, cpu 143s
+fix-off:transfer-send-stoppable, plain (by ""): 1000 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 486 abstract states, cpu 152s
+== guided from 5001, stop at first
+fix-off:snapshot-boundary-fix, guided (by "markers,states,progress"): 320 runs (152 forks, 1.3 forks deep), 0 failing (1 inconclusive apart), 0 distinct, 381 abstract states, cpu 77s
+commit-previous-term, guided (by "markers,states,progress"): 320 runs (152 forks, 1.3 forks deep), 0 failing (1 inconclusive apart), 0 distinct, 376 abstract states, cpu 73s
+fix-off:snapshot-install-rule7, guided (by "markers,states,progress"): 320 runs (152 forks, 1.6 forks deep), 0 failing (1 inconclusive apart), 0 distinct, 368 abstract states, cpu 73s
+config-change-before-noop, guided (by "markers,states,progress"): 320 runs (152 forks, 1.3 forks deep), 0 failing (1 inconclusive apart), 0 distinct, 387 abstract states, cpu 86s
+first "the cluster recovers": run 289, path 5153, via ""
+fix-off:candidate-check-unless-ahead, guided (by "markers,states,progress"): 294 runs (140 forks, 1.3 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 368 abstract states, cpu 68s
+fix-off:transfer-send-stoppable, guided (by "markers,states,progress"): 320 runs (152 forks, 1.4 forks deep), 0 failing (1 inconclusive apart), 0 distinct, 355 abstract states, cpu 85s
+== guided from 9001, stop at first
+first "the cluster recovers": run 426, path 9163/@7043:8876064671207717275, via "s:594acd73004c9569"
+fix-off:snapshot-boundary-fix, guided (by "markers,states,progress"): 427 runs (193 forks, 1.3 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 383 abstract states, cpu 91s
+commit-previous-term, guided (by "markers,states,progress"): 1000 runs (478 forks, 1.9 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 495 abstract states, cpu 247s
+first "other: goroutine nN/nN.main#N panicked: log not found": run 580, path 9234/"log: error failed to restore snapshot"#1:7689527946901405879!, via "m:log: error failed to restore snapshot"
+fix-off:snapshot-install-rule7, guided (by "markers,states,progress"): 600 runs (282 forks, 1.4 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 416 abstract states, cpu 124s
+config-change-before-noop, guided (by "markers,states,progress"): 1000 runs (478 forks, 1.9 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 516 abstract states, cpu 254s
+first "the cluster recovers": run 947, path 9497, via ""
+fix-off:candidate-check-unless-ahead, guided (by "markers,states,progress"): 951 runs (452 forks, 1.8 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 501 abstract states, cpu 215s
+first "the cluster recovers": run 62, path 9014/@3783:6272193282253205629!, via "g:largest commit lag\x007"
+fix-off:transfer-send-stoppable, guided (by "markers,states,progress"): 64 runs (16 forks, 1.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 224 abstract states, cpu 13s
+== guided from 13001, stop at first
+first "every member catches up": run 834, path 13413, via ""
+fix-off:snapshot-boundary-fix, guided (by "markers,states,progress"): 853 runs (428 forks, 1.5 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 423 abstract states, cpu 196s
+commit-previous-term, guided (by "markers,states,progress"): 1000 runs (503 forks, 1.6 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 471 abstract states, cpu 248s
+fix-off:snapshot-install-rule7, guided (by "markers,states,progress"): 1000 runs (503 forks, 1.7 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 477 abstract states, cpu 240s
+config-change-before-noop, guided (by "markers,states,progress"): 1000 runs (503 forks, 1.7 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 484 abstract states, cpu 214s
+fix-off:candidate-check-unless-ahead, guided (by "markers,states,progress"): 1000 runs (503 forks, 1.6 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 483 abstract states, cpu 227s
+fix-off:transfer-send-stoppable, guided (by "markers,states,progress"): 992 runs (497 forks, 1.7 forks deep), 0 failing (1 inconclusive apart), 0 distinct, 465 abstract states, cpu 237s

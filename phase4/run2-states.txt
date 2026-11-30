@@ -1,0 +1,6 @@
+    dst_phase4_test.go:109: A (upstream raft), guided (by "states"): 500 runs (335 forks, 2.1 forks deep), 20 failing (1 inconclusive apart), 3 distinct, 422 abstract states, cpu 126s
+    dst_phase4_test.go:112:     run   42 first,  15 runs: terms never go back | invariant "terms never go back" broken: nN's term went back from N to N
+    dst_phase4_test.go:112:     run   44 first,   3 runs: every member catches up | final check "every member catches up" failed: N after the faults ended, [nN] haven't applied the leader's commit index N:
+    dst_phase4_test.go:112:     run   70 first,   2 runs: the members agree on the configuration | final check "the members agree on the configuration" failed: nN's committed configuration [{Voter nN nN:N} {Voter nN nN
+    dst_phase4_test.go:109: B (every fix on), guided (by "states"): 500 runs (335 forks, 2.3 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 411 abstract states, cpu 120s
+ok  	github.com/hashicorp/raft	129.190s

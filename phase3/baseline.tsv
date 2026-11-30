@@ -1,0 +1,11 @@
+bug	ran	failed	first	caught_by	nondeterministic	wall	never_reached
+commit-previous-term	3000	1	2399	membership changes are linearizable=1	0	2m33s	
+compact-past-snapshot	50	5	1	other: goroutine n0/raft.(*raftState).goFunc.func1#12 pan=1; other: goroutine n1/raft.(*raftState).goFunc.func1#143 pa=1; other: goroutine n2/raft.(*raftState).goFunc.func1#23 pan=1; other: goroutine n2/raft.(*raftState).goFunc.func1#68 pan=1; other: goroutine n6/raft.(*raftState).goFunc.func1#20 pan=1	0	1s	
+config-change-before-noop	3000	2	2399	leaders hold every committed entry=1; membership changes are linearizable=1	0	2m49s	
+nonvoter-can-lead	950	5	43	only voters are elected=5	0	50s	
+two-changes-in-flight	3000	4	719	at most one leader per term=1; leaders hold every committed entry=2; the members agree on the configuration=1	0	2m26s	
+fix-off:candidate-check-unless-ahead	3000	2	2170	membership changes are linearizable=1; the cluster recovers=1	0	1m58s	
+fix-off:snapshot-boundary-fix	3000	1	2399	membership changes are linearizable=1	0	1m59s	
+fix-off:transfer-send-stoppable	3000	2	1906	membership changes are linearizable=1; the cluster recovers=1	0	2m26s	
+fix-off:snapshot-install-rule7	3000	1	2399	membership changes are linearizable=1	0	2m37s	
+fix-off:config-only-if-stored	650	5	149	the members agree on the configuration=5	0	24s	

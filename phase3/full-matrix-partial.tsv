@@ -1,0 +1,23 @@
+class	bug	seeds	failed	first	caught_by	nondeterministic	never_happened	wall
+Smoke	none	400	0	0		0		1m21s
+Smoke	accept-stale-leader	400	122	7	terms never go back=122	0		1m46s
+Smoke	apply-entry-twice	400	400	1	other: the FSM was given log index 100 after 100=5; other: the FSM was given log index 50 after 50=395	0		10s
+Smoke	commit-previous-term	400	0	0		0		1m21s
+Smoke	compact-past-snapshot	400	0	0		0		1m33s
+Smoke	config-change-before-noop	400	0	0		0		1m43s
+Smoke	follower-ignores-commit	400	400	1	every member catches up=400	0		4m24s
+Smoke	forget-term-on-restart	400	0	0		0		1m29s
+Smoke	lease-counts-nonvoters	400	0	0		0		1m19s
+Smoke	nonvoter-can-lead	400	0	0		0		1m14s
+Smoke	quorum-off-by-one	400	0	0		0		1m38s
+Smoke	readindex-without-barrier	400	51	2	the clients' history is linearizable=51	0		1m28s
+Smoke	skip-prev-log-term	400	0	0		0		1m53s
+Smoke	transfer-flag-sticks	400	183	2	the cluster recovers=183	0		2m42s
+Smoke	two-changes-in-flight	400	0	0		0		2m53s
+Smoke	vote-ignores-log	400	0	0		0		2m9s
+Smoke	vote-twice	400	18	20	one vote per term=18	0		1m54s
+Smoke	fix-off:candidate-check-unless-ahead	400	0	0		0		2m12s
+Smoke	fix-off:bootstrap-log-first	400	0	0		0		2m31s
+Smoke	fix-off:snapshot-boundary-fix	400	0	0		0		1m27s	400	
+Smoke	fix-off:snapshot-fallback-needs-log	400	0	0		0		1m53s	400	
+Smoke	fix-off:heartbeat-on-main-thread	400	0	0		0		9s	50	switch never reached

@@ -1,0 +1,12 @@
+bug	ran	failed	first	caught_by	nondeterministic	wall	never_reached
+commit-previous-term	500	1	467	the members agree on the configuration=1	0	30s	
+compact-past-snapshot	350	5	171	every member catches up=2; other: goroutine n0/raft.(*raftState).goFunc.func1#194 pa=1; other: start raft=1; other: the run didn't finish within 10000000 steps (t=36m=1	0	3m6s	
+config-change-before-noop	500	1	437	the members agree on the configuration=1	0	29s	
+nonvoter-can-lead	500	1	294	only voters are elected=1	0	40s	
+two-changes-in-flight	500	1	414	the members agree on the configuration=1	0	37s	
+fix-off:candidate-check-unless-ahead	500	0	0		0	53s	
+fix-off:bootstrap-log-first	500	1	500	the members agree on the configuration=1	0	41s	
+fix-off:snapshot-boundary-fix	500	0	0		0	33s	
+fix-off:snapshot-fallback-needs-log	500	2	208	the members agree on the configuration=2	0	30s	
+fix-off:transfer-send-stoppable	500	0	0		0	49s	
+fix-off:snapshot-install-rule7	500	0	0		0	43s	

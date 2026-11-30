@@ -1,0 +1,7 @@
+1: fix-off:candidate-check-unless-ahead, guided (by "markers,states,progress"): 1000 runs (488 forks, 1.8 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 476 abstract states, cpu 274s
+1: fix-off:snapshot-install-rule7, guided (by "markers,states,progress"): 1000 runs (488 forks, 1.6 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 457 abstract states, cpu 246s
+9001: first "leaders hold every committed entry": run 147, path 9016/@14433:1338807698382133079/@22940:253405337833742546!/@23307:8645919836131161666!, via "s:f750b831993a87f4"
+9001: fix-off:snapshot-install-rule7, guided (by "markers,states,progress"): 148 runs (56 forks, 1.4 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 317 abstract states, cpu 40s
+9001: first "the cluster recovers": run 370, path 9048/@21174:3272364396127398658, via "s:70e0c21af01c4765"
+9001: fix-off:transfer-send-stoppable, guided (by "markers,states,progress"): 380 runs (169 forks, 1.5 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 384 abstract states, cpu 97s
+9001: fix-off:removed-voter-campaigns, guided (by "markers,states,progress"): 1000 runs (478 forks, 1.8 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 504 abstract states, cpu 244s

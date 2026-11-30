@@ -1,0 +1,2 @@
+none, plain (by ""): 300 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 343 abstract states, cpu 53s
+fix-off:snapshot-read-error-fails, plain (by ""): 300 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 344 abstract states, cpu 49s

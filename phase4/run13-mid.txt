@@ -1,0 +1,16 @@
+    dst_phase4_test.go:137:     first "only voters are elected": run 99, path 99, via ""
+    dst_phase4_test.go:137:     first "every member catches up": run 399, path 399, via ""
+    dst_phase4_test.go:146: nonvoter-can-lead, plain (by "markers,states,progress"): 600 runs (0 forks, 0.0 forks deep), 4 failing (0 inconclusive apart), 2 distinct, 419 abstract states, cpu 106s
+    dst_phase4_test.go:114:     forks came from 85 roots; the most forked root had 28
+    dst_phase4_test.go:137:     first "only voters are elected": run 165, path 99, via ""
+    dst_phase4_test.go:146: nonvoter-can-lead, guided (by "markers,states,progress"): 600 runs (296 forks, 1.6 forks deep), 5 failing (0 inconclusive apart), 1 distinct, 404 abstract states, cpu 163s
+    dst_phase4_test.go:137:     first "the members agree on the configuration": run 174, path 174, via ""
+    dst_phase4_test.go:137:     first "every member catches up": run 399, path 399, via ""
+    dst_phase4_test.go:146: fix-off:config-only-if-stored, plain (by "markers,states,progress"): 600 runs (0 forks, 0.0 forks deep), 3 failing (0 inconclusive apart), 2 distinct, 418 abstract states, cpu 101s
+    dst_phase4_test.go:114:     forks came from 82 roots; the most forked root had 28
+    dst_phase4_test.go:137:     first "the members agree on the configuration": run 327, path 174, via ""
+    dst_phase4_test.go:146: fix-off:config-only-if-stored, guided (by "markers,states,progress"): 600 runs (296 forks, 1.6 forks deep), 2 failing (0 inconclusive apart), 1 distinct, 411 abstract states, cpu 157s
+    dst_phase4_test.go:137:     first "every member catches up": run 399, path 399, via ""
+    dst_phase4_test.go:146: two-changes-in-flight, plain (by "markers,states,progress"): 600 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 424 abstract states, cpu 95s
+    dst_phase4_test.go:114:     forks came from 72 roots; the most forked root had 43
+    dst_phase4_test.go:146: two-changes-in-flight, guided (by "markers,states,progress"): 600 runs (296 forks, 1.5 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 425 abstract states, cpu 142s

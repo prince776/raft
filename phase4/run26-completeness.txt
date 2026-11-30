@@ -1,0 +1,4 @@
+vote-ignores-log, plain (by ""): 300 runs (0 forks, 0.0 forks deep), 33 failing (0 inconclusive apart), 1 distinct, 345 abstract states, cpu 46s
+run   28 first,  33 runs: leaders hold every committed entry
+accept-stale-leader, plain (by ""): 300 runs (0 forks, 0.0 forks deep), 27 failing (0 inconclusive apart), 1 distinct, 340 abstract states, cpu 43s
+run    9 first,  27 runs: terms never go back

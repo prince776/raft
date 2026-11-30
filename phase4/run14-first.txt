@@ -1,0 +1,26 @@
+seed 1:     dst_phase4_test.go:137:     first "other: start raft: the log starts at N, past the restored snapshot's index N: a later snapshot couldn't be read": run 1, path 1, via ""
+seed 1:     dst_phase4_test.go:146: nonvoter-can-lead, guided (by "markers,states,progress"): 10 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 126 abstract states, cpu 2s
+seed 1001:     dst_phase4_test.go:137:     first "other: start raft: the log starts at N, past the restored snapshot's index N: a later snapshot couldn't be read": run 1, path 1001, via ""
+seed 1001:     dst_phase4_test.go:146: nonvoter-can-lead, guided (by "markers,states,progress"): 5 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 71 abstract states, cpu 2s
+seed 2001:     dst_phase4_test.go:137:     first "the cluster recovers": run 17, path 2017, via ""
+seed 2001:     dst_phase4_test.go:137:     first "every member catches up": run 19, path 2019, via ""
+seed 2001:     dst_phase4_test.go:146: nonvoter-can-lead, guided (by "markers,states,progress"): 19 runs (0 forks, 0.0 forks deep), 2 failing (0 inconclusive apart), 2 distinct, 156 abstract states, cpu 4s
+seed 3001:     dst_phase4_test.go:137:     first "only voters are elected": run 45, path 3021/@6629:8534302975589358977, via "g:largest commit lag\x0015"
+seed 3001:     dst_phase4_test.go:146: nonvoter-can-lead, guided (by "markers,states,progress"): 49 runs (8 forks, 1.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 179 abstract states, cpu 8s
+seed 1:     dst_phase4_test.go:137:     first "other: start raft: the log starts at N, past the restored snapshot's index N: a later snapshot couldn't be read": run 1, path 1, via ""
+seed 1:     dst_phase4_test.go:146: fix-off:config-only-if-stored, guided (by "markers,states,progress"): 9 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 137 abstract states, cpu 2s
+seed 1001:     dst_phase4_test.go:137:     first "other: start raft: the log starts at N, past the restored snapshot's index N: a later snapshot couldn't be read": run 1, path 1001, via ""
+seed 1001:     dst_phase4_test.go:146: fix-off:config-only-if-stored, guided (by "markers,states,progress"): 5 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 71 abstract states, cpu 2s
+seed 2001:     dst_phase4_test.go:137:     first "the members agree on the configuration": run 4, path 2004, via ""
+seed 2001:     dst_phase4_test.go:146: fix-off:config-only-if-stored, guided (by "markers,states,progress"): 8 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 97 abstract states, cpu 1s
+seed 3001:     dst_phase4_test.go:137:     first "the cluster recovers": run 194, path 3112, via ""
+seed 3001:     dst_phase4_test.go:146: fix-off:config-only-if-stored, guided (by "markers,states,progress"): 208 runs (90 forks, 1.2 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 312 abstract states, cpu 38s
+seed 1:     dst_phase4_test.go:137:     first "other: start raft: the log starts at N, past the restored snapshot's index N: a later snapshot couldn't be read": run 1, path 1, via ""
+seed 1:     dst_phase4_test.go:146: two-changes-in-flight, guided (by "markers,states,progress"): 10 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 106 abstract states, cpu 2s
+seed 1001:     dst_phase4_test.go:137:     first "other: start raft: the log starts at N, past the restored snapshot's index N: a later snapshot couldn't be read": run 1, path 1001, via ""
+seed 1001:     dst_phase4_test.go:146: two-changes-in-flight, guided (by "markers,states,progress"): 5 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 71 abstract states, cpu 2s
+seed 2001:     dst_phase4_test.go:137:     first "the cluster recovers": run 17, path 2017, via ""
+seed 2001:     dst_phase4_test.go:137:     first "every member catches up": run 19, path 2019, via ""
+seed 2001:     dst_phase4_test.go:146: two-changes-in-flight, guided (by "markers,states,progress"): 19 runs (0 forks, 0.0 forks deep), 2 failing (0 inconclusive apart), 2 distinct, 160 abstract states, cpu 3s
+seed 3001:     dst_phase4_test.go:137:     first "the members agree on the configuration": run 59, path 3048, via ""
+seed 3001:     dst_phase4_test.go:146: two-changes-in-flight, guided (by "markers,states,progress"): 64 runs (14 forks, 1.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 225 abstract states, cpu 11s

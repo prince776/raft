@@ -1,0 +1,26 @@
+bug	ran	failed	first	caught_by	nondeterministic	wall	never_reached
+none	300	0	0		0	19s	
+accept-stale-leader	75	5	24	terms never go back=5	0	4s	
+apply-entry-twice	25	11	1	other: the FSM was given log index 50 after 50=11	0	1s	
+commit-previous-term	100	0	0		0	6s	
+compact-past-snapshot	100	0	0		0	6s	
+config-change-before-noop	100	0	0		0	6s	
+follower-ignores-commit	25	25	1	every member catches up=25	0	6s	
+forget-term-on-restart	25	18	1	terms never go back=18	0	1s	
+lease-counts-nonvoters	100	1	90	the members agree on the configuration=1	0	6s	
+nonvoter-can-lead	100	0	0		0	6s	
+quorum-off-by-one	25	8	1	a leader commits only what a majority stores=8	0	1s	
+readindex-without-barrier	75	5	7	other: goroutine n2/raft.(*raftState).goFunc.func1#230 pa=1; the clients' history is linearizable=4	0	4s	
+skip-prev-log-term	100	3	20	logs match=3	0	4s	
+transfer-flag-sticks	25	6	8	the cluster recovers=6	0	2s	
+two-changes-in-flight	100	0	0		0	4s	
+vote-ignores-log	75	6	11	leaders hold every committed entry=6	0	4s	
+vote-twice	25	11	1	one vote per term=11	0	1s	
+fix-off:candidate-check-unless-ahead	100	0	0		0	4s	
+fix-off:bootstrap-log-first	100	0	0		0	4s	
+fix-off:snapshot-boundary-fix	100	0	0		0	4s	
+fix-off:snapshot-fallback-needs-log	100	0	0		0	4s	
+fix-off:heartbeat-on-main-thread	100	0	0		0	6s	
+fix-off:transfer-send-stoppable	100	0	0		0	6s	
+fix-off:pipeline-close-on-abort	100	2	50	every member catches up=2	0	6s	
+fix-off:snapshot-install-rule7	100	0	0		0	7s	

@@ -1,0 +1,10 @@
+== 6.11 seed 1001
+    dst_phase4_test.go:145: fix-off:snapshot-boundary-fix, guided (by "states,progress"): 1000 runs (497 forks, 1.6 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 498 abstract states, cpu 256s
+== 6.11 seed 2001
+    dst_phase4_test.go:145: fix-off:snapshot-boundary-fix, guided (by "states,progress"): 832 runs (419 forks, 1.5 forks deep), 0 failing (1 inconclusive apart), 0 distinct, 452 abstract states, cpu 166s
+== log markers on the other five, 500 runs
+    dst_phase4_test.go:145: commit-previous-term, guided (by "markers,states,progress"): 500 runs (229 forks, 1.4 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 411 abstract states, cpu 101s
+    dst_phase4_test.go:145: fix-off:snapshot-install-rule7, guided (by "markers,states,progress"): 500 runs (229 forks, 1.5 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 396 abstract states, cpu 133s
+    dst_phase4_test.go:145: config-change-before-noop, guided (by "markers,states,progress"): 500 runs (229 forks, 1.5 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 429 abstract states, cpu 167s
+    dst_phase4_test.go:145: fix-off:candidate-check-unless-ahead, guided (by "markers,states,progress"): 500 runs (229 forks, 1.3 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 419 abstract states, cpu 150s
+    dst_phase4_test.go:145: fix-off:transfer-send-stoppable, guided (by "markers,states,progress"): 500 runs (229 forks, 1.6 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 421 abstract states, cpu 173s

@@ -1,0 +1,23 @@
+1: first "other: nN's leadership transfer to raft's choice took N (bound N), then: node is not the leader": run 556, path 241/"fault: the network partitioned"#1:1584973307535500038!, via "m:fault: the network partitioned
+1: fix-off:snapshot-boundary-fix, guided (by "markers,states,progress"): 558 runs (276 forks, 1.5 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 388 abstract states, cpu 142s
+1: commit-previous-term, guided (by "markers,states,progress"): 1000 runs (488 forks, 1.6 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 406 abstract states, cpu 254s
+1: first "other: the run didn't finish within N steps (t=NmN)": run 447, path 145/@122688:2623060028494442360!, via "g:largest commit lag\x0029"
+1: fix-off:snapshot-install-rule7, guided (by "markers,states,progress"): 448 runs (219 forks, 1.4 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 367 abstract states, cpu 217s
+1: first "other: the run didn't finish within NNmN of simulated time": run 166, path 4/@3780:1843921639786052955/@9726:5125250741466753160!, via "s:29f7e49ad8c17e7d"
+1: config-change-before-noop, guided (by "markers,states,progress"): 192 runs (80 forks, 1.4 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 299 abstract states, cpu 86s
+1: first "the cluster recovers": run 44, path 14/"log: info installing snapshot on"#1:2612478754707301304!, via "m:log: info installing snapshot on"
+1: fix-off:candidate-check-unless-ahead, guided (by "markers,states,progress"): 44 runs (8 forks, 1.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 193 abstract states, cpu 9s
+1: first "the cluster recovers": run 965, path 492, via ""
+1: fix-off:transfer-send-stoppable, guided (by "markers,states,progress"): 967 runs (473 forks, 1.6 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 435 abstract states, cpu 229s
+5001: first "other: the run didn't finish within N steps (t=NmN)": run 65, path 5035/@34774:6476500096228557023!, via "g:term spread\x009"
+5001: fix-off:snapshot-boundary-fix, guided (by "markers,states,progress"): 96 runs (37 forks, 1.2 forks deep), 2 failing (0 inconclusive apart), 1 distinct, 253 abstract states, cpu 185s
+5001: first "other: the run didn't finish within N steps (t=NmN)": run 65, path 5035/@34774:6476500096228557023!, via "g:term spread\x009"
+5001: commit-previous-term, guided (by "markers,states,progress"): 96 runs (37 forks, 1.1 forks deep), 2 failing (0 inconclusive apart), 1 distinct, 254 abstract states, cpu 191s
+5001: first "other: the run didn't finish within N steps (t=NmN)": run 65, path 5035/@34774:6476500096228557023!, via "g:term spread\x009"
+5001: fix-off:snapshot-install-rule7, guided (by "markers,states,progress"): 96 runs (37 forks, 1.1 forks deep), 2 failing (0 inconclusive apart), 1 distinct, 277 abstract states, cpu 188s
+5001: first "other: the run didn't finish within N steps (t=NmN)": run 65, path 5035/@34774:6476500096228557023!, via "g:term spread\x009"
+5001: config-change-before-noop, guided (by "markers,states,progress"): 96 runs (37 forks, 1.1 forks deep), 2 failing (0 inconclusive apart), 1 distinct, 265 abstract states, cpu 191s
+5001: first "other: the run didn't finish within N steps (t=NmN)": run 65, path 5035/@34774:6476500096228557023!, via "g:term spread\x009"
+5001: fix-off:candidate-check-unless-ahead, guided (by "markers,states,progress"): 96 runs (37 forks, 1.1 forks deep), 2 failing (0 inconclusive apart), 1 distinct, 272 abstract states, cpu 169s
+5001: first "other: the run didn't finish within N steps (t=NmN)": run 65, path 5035/@34774:6476500096228557023!, via "g:term spread\x009"
+5001: fix-off:transfer-send-stoppable, guided (by "markers,states,progress"): 96 runs (37 forks, 1.1 forks deep), 2 failing (0 inconclusive apart), 1 distinct, 267 abstract states, cpu 165s

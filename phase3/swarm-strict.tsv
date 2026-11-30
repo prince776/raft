@@ -1,0 +1,3 @@
+bug	ran	failed	first	caught_by	nondeterministic	wall	never_reached
+fix-off:heartbeat-on-main-thread	300	4	7	terms never go back=4	0	21s	
+fix-off:transfer-send-stoppable	300	0	0		0	27s	

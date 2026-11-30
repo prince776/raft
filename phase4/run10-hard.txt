@@ -1,0 +1,13 @@
+    dst_phase4_test.go:134: commit-previous-term, guided (by "states,progress"): 1000 runs (469 forks, 1.5 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 486 abstract states, cpu 217s
+    dst_phase4_test.go:149:     distinct kinds: 0 by run 250, 0 by run 500, 0 by run 1000
+    dst_phase4_test.go:134: fix-off:snapshot-boundary-fix, guided (by "states,progress"): 96 runs (30 forks, 1.1 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 247 abstract states, cpu 21s
+    dst_phase4_test.go:149:     distinct kinds: 
+    dst_phase4_test.go:134: fix-off:snapshot-install-rule7, guided (by "states,progress"): 1000 runs (469 forks, 1.6 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 466 abstract states, cpu
+    dst_phase4_test.go:149:     distinct kinds: 0 by run 250, 0 by run 500, 0 by run 1000
+    dst_phase4_test.go:134: config-change-before-noop, guided (by "states,progress"): 1000 runs (469 forks, 1.8 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 479 abstract states, cpu 260s
+    dst_phase4_test.go:149:     distinct kinds: 0 by run 250, 0 by run 500, 0 by run 1000
+    dst_phase4_test.go:134: fix-off:candidate-check-unless-ahead, guided (by "states,progress"): 1000 runs (469 forks, 1.5 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 463 abstract state
+    dst_phase4_test.go:149:     distinct kinds: 0 by run 250, 0 by run 500, 0 by run 1000
+    dst_phase4_test.go:134: fix-off:transfer-send-stoppable, guided (by "states,progress"): 1000 runs (469 forks, 1.6 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 491 abstract states, cp
+    dst_phase4_test.go:149:     distinct kinds: 0 by run 250, 0 by run 500, 0 by run 1000
+ok  	github.com/hashicorp/raft	567.875s

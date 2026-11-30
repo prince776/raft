@@ -1,0 +1,9 @@
+    dst_phase4_forks_test.go:106: rarity: failing: every member catches up                                 15 runs: 1.00 rare states per run, rarest reached by 46.7 runs on average
+    dst_phase4_forks_test.go:106: rarity: failing: membership changes are linearizable                      1 runs: 0.00 rare states per run, rarest reached by 103.0 runs on average
+    dst_phase4_forks_test.go:106: rarity: failing: other: goroutine nN/nN.main#N panicked: log not found    1 runs: 0.00 rare states per run, rarest reached by 48.0 runs on average
+    dst_phase4_forks_test.go:106: rarity: failing: other: the run didn't finish within NNmN of simulated    1 runs: 0.00 rare states per run, rarest reached by 44.0 runs on average
+    dst_phase4_forks_test.go:106: rarity: failing: terms never go back                                     20 runs: 0.30 rare states per run, rarest reached by 51.5 runs on average
+    dst_phase4_forks_test.go:106: rarity: failing: the cluster recovers                                     1 runs: 0.00 rare states per run, rarest reached by 71.0 runs on average
+    dst_phase4_forks_test.go:106: rarity: failing: the members agree on the configuration                   3 runs: 6.67 rare states per run, rarest reached by 16.0 runs on average
+    dst_phase4_forks_test.go:106: rarity: passing                                                         958 runs: 0.43 rare states per run, rarest reached by 42.1 runs on average
+ok  	github.com/hashicorp/raft	62.263s

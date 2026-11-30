@@ -1,0 +1,6 @@
+none, plain (by ""): 300 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 366 abstract states, cpu 57s
+distinct kinds: 0 by run 250
+first "other: goroutine nN/raft.(*raftState).goFunc.funcN#N panicked: log not found": run 11, path 11, via ""
+fix-off:truncate-sets-last-log, plain (by ""): 300 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 364 abstract states, cpu 56s
+distinct kinds: 1 by run 250
+run   11 first,   1 runs: other: goroutine nN/raft.(*raftState).goFunc.funcN#N panicked: log not found

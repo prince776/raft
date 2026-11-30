@@ -1,0 +1,22 @@
+1: commit-previous-term, plain (by "markers,states,progress"): 1000 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 471 abstract states, cpu 138s
+1: commit-previous-term, guided (by "markers,states,progress"): 1000 runs (488 forks, 1.6 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 480 abstract states, cpu 211s
+1: config-change-before-noop, plain (by "markers,states,progress"): 1000 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 452 abstract states, cpu 137s
+1: config-change-before-noop, guided (by "markers,states,progress"): 1000 runs (488 forks, 1.5 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 497 abstract states, cpu 201s
+5001: first "the cluster recovers": run 185, path 5185, via ""
+5001: commit-previous-term, plain (by "markers,states,progress"): 186 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 330 abstract states, cpu 31s
+5001: first "the cluster recovers": run 353, path 5185, via ""
+5001: commit-previous-term, guided (by "markers,states,progress"): 356 runs (170 forks, 1.4 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 375 abstract states, cpu 78s
+5001: first "the cluster recovers": run 185, path 5185, via ""
+5001: config-change-before-noop, plain (by "markers,states,progress"): 186 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 336 abstract states, cpu 33s
+5001: first "the cluster recovers": run 353, path 5185, via ""
+5001: config-change-before-noop, guided (by "markers,states,progress"): 359 runs (173 forks, 1.4 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 396 abstract states, cpu 86s
+9001: commit-previous-term, plain (by "markers,states,progress"): 1000 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 484 abstract states, cpu 133s
+9001: commit-previous-term, guided (by "markers,states,progress"): 1000 runs (478 forks, 1.6 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 520 abstract states, cpu 179s
+9001: config-change-before-noop, plain (by "markers,states,progress"): 1000 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 487 abstract states, cpu 139s
+9001: config-change-before-noop, guided (by "markers,states,progress"): 1000 runs (478 forks, 1.5 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 502 abstract states, cpu 181s
+13001: commit-previous-term, plain (by "markers,states,progress"): 1000 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 469 abstract states, cpu 156s
+13001: commit-previous-term, guided (by "markers,states,progress"): 1000 runs (503 forks, 1.6 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 478 abstract states, cpu 222s
+13001: first "every member catches up": run 725, path 13725, via ""
+13001: config-change-before-noop, plain (by "markers,states,progress"): 1000 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 478 abstract states, cpu 170s
+13001: first "leaders hold every committed entry": run 463, path 13063/@1691:2310073257617906152, via "g:ms without a leader\x0044"
+13001: config-change-before-noop, guided (by "markers,states,progress"): 464 runs (226 forks, 1.4 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 389 abstract states, cpu 94s

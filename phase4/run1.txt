@@ -1,0 +1,14 @@
+    dst_phase4_test.go:95: A (upstream raft), plain: 500 runs, 20 failing (1 inconclusive apart), 4 distinct, 387 abstract states, cpu 97s
+    dst_phase4_test.go:98:     run   94 first,   9 runs: terms never go back | invariant "terms never go back" broken: nN's term went back from N to N
+    dst_phase4_test.go:98:     run  179 first,   9 runs: every member catches up | final check "every member catches up" failed: N after the faults ended, [nN] haven't applied the leader's commit index N:
+    dst_phase4_test.go:98:     run  295 first,   1 runs: the cluster recovers | final check "the cluster recovers" failed: no leader N after the faults ended:
+    dst_phase4_test.go:98:     run  462 first,   1 runs: other: goroutine n8/n8.main#335 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:95: A (upstream raft), guided: 500 runs, 35 failing (14 inconclusive apart), 5 distinct, 398 abstract states, cpu 394s
+    dst_phase4_test.go:98:     run   33 first,  20 runs: terms never go back | invariant "terms never go back" broken: nN's term went back from N to N
+    dst_phase4_test.go:98:     run   40 first,   7 runs: the members agree on the configuration | final check "the members agree on the configuration" failed: nN's committed configuration [{Voter nN nN:N} {Voter nN nN
+    dst_phase4_test.go:98:     run  105 first,   1 runs: the members agree on the configuration | final check "the members agree on the configuration" failed: nN's committed configuration [{Voter nN nN:N} {Nonvoter nN
+    dst_phase4_test.go:98:     run  157 first,   6 runs: every member catches up | final check "every member catches up" failed: N after the faults ended, [nN] haven't applied the leader's commit index N:
+    dst_phase4_test.go:98:     run  495 first,   1 runs: every member catches up | final check "every member catches up" failed: N after the faults ended, [nN nN] haven't applied the leader's commit index N:
+    dst_phase4_test.go:95: B (every fix on), plain: 500 runs, 0 failing (0 inconclusive apart), 0 distinct, 391 abstract states, cpu 85s
+    dst_phase4_test.go:95: B (every fix on), guided: 500 runs, 0 failing (0 inconclusive apart), 0 distinct, 369 abstract states, cpu 296s
+ok  	github.com/hashicorp/raft	450.661s

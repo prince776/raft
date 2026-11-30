@@ -1,0 +1,4 @@
+class	bug	seeds	failed	first	caught_by	nondeterministic	never_happened	wall	ran	stopped
+Smoke	none	1000	0	0		0		3m55s	1000	
+Crashes	none	1000	0	0		0		2m56s	1000	
+Crashes	apply-entry-twice	400	50	1	other: the FSM was given log index 100 after 100=1; other: the FSM was given log index 50 after 50=49	0		2s	50	enough failures

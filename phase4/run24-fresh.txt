@@ -1,0 +1,99 @@
+== medium
+1 f0.5: first "only voters are elected": run 529, path 529, via ""
+1 f0.5: nonvoter-can-lead, plain (by "markers,states,progress"): 530 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 387 abstract states, cpu 60s
+1 f0.5: first "only voters are elected": run 317, path 99/"log: error failed to list snapshots"#1:6138512334906322628!, via "m:log: error failed to list snapshots"
+1 f0.5: nonvoter-can-lead, guided (by "markers,states,progress"): 320 runs (150 forks, 1.4 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 341 abstract states, cpu 60s
+1 f0.5: first "the members agree on the configuration": run 147, path 147, via ""
+1 f0.5: fix-off:config-only-if-stored, plain (by "markers,states,progress"): 148 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 262 abstract states, cpu 22s
+1 f0.5: first "the members agree on the configuration": run 272, path 147, via ""
+1 f0.5: fix-off:config-only-if-stored, guided (by "markers,states,progress"): 273 runs (126 forks, 1.3 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 310 abstract states, cpu 58s
+1 f0.5: two-changes-in-flight, plain (by "markers,states,progress"): 600 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 408 abstract states, cpu 86s
+1 f0.5: two-changes-in-flight, guided (by "markers,states,progress"): 600 runs (296 forks, 1.6 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 438 abstract states, cpu 161s
+1 f0.75: nonvoter-can-lead, guided (by "markers,states,progress"): 600 runs (137 forks, 1.2 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 416 abstract states, cpu 139s
+1 f0.75: first "the members agree on the configuration": run 178, path 147, via ""
+1 f0.75: fix-off:config-only-if-stored, guided (by "markers,states,progress"): 180 runs (31 forks, 1.1 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 271 abstract states, cpu 41s
+1 f0.75: two-changes-in-flight, guided (by "markers,states,progress"): 600 runs (137 forks, 1.4 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 417 abstract states, cpu 139s
+1001 f0.5: first "only voters are elected": run 432, path 1432, via ""
+1001 f0.5: nonvoter-can-lead, plain (by "markers,states,progress"): 433 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 413 abstract states, cpu 80s
+1001 f0.5: nonvoter-can-lead, guided (by "markers,states,progress"): 600 runs (277 forks, 1.4 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 424 abstract states, cpu 181s
+1001 f0.5: first "the members agree on the configuration": run 213, path 1213, via ""
+1001 f0.5: fix-off:config-only-if-stored, plain (by "markers,states,progress"): 230 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 340 abstract states, cpu 40s
+1001 f0.5: first "the members agree on the configuration": run 377, path 1213, via ""
+1001 f0.5: fix-off:config-only-if-stored, guided (by "markers,states,progress"): 384 runs (169 forks, 1.3 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 387 abstract states, cpu 111s
+1001 f0.5: two-changes-in-flight, plain (by "markers,states,progress"): 600 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 439 abstract states, cpu 103s
+1001 f0.5: two-changes-in-flight, guided (by "markers,states,progress"): 600 runs (277 forks, 1.5 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 460 abstract states, cpu 163s
+1001 f0.75: first "only voters are elected": run 567, path 1432, via ""
+1001 f0.75: nonvoter-can-lead, guided (by "markers,states,progress"): 569 runs (135 forks, 1.1 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 438 abstract states, cpu 114s
+1001 f0.75: first "the members agree on the configuration": run 277, path 1213, via ""
+1001 f0.75: fix-off:config-only-if-stored, guided (by "markers,states,progress"): 288 runs (67 forks, 1.1 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 354 abstract states, cpu 62s
+1001 f0.75: two-changes-in-flight, guided (by "markers,states,progress"): 600 runs (143 forks, 1.3 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 474 abstract states, cpu 127s
+2001 f0.5: first "only voters are elected": run 101, path 2101, via ""
+2001 f0.5: nonvoter-can-lead, plain (by "markers,states,progress"): 105 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 240 abstract states, cpu 14s
+2001 f0.5: first "only voters are elected": run 170, path 2006/@8765:489888776867150794!/@34880:5501341271760322965/"log: error failed to reap snapshot"#1:7568592235450766452!, via "m:log: error faile
+2001 f0.5: nonvoter-can-lead, guided (by "markers,states,progress"): 175 runs (74 forks, 1.2 forks deep), 2 failing (0 inconclusive apart), 1 distinct, 287 abstract states, cpu 37s
+2001 f0.5: first "the nodes applied the same sequence": run 194, path 2194, via ""
+2001 f0.5: fix-off:config-only-if-stored, plain (by "markers,states,progress"): 260 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 341 abstract states, cpu 45s
+2001 f0.5: first "the members agree on the configuration": run 65, path 2021/"log: error failed to send snapshot to"#1:1342644933017384619!/@136867:702629066884251259, via "s:fbf65b295c74a9e2"
+2001 f0.5: fix-off:config-only-if-stored, guided (by "markers,states,progress"): 96 runs (37 forks, 1.2 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 248 abstract states, cpu 24s
+2001 f0.5: two-changes-in-flight, plain (by "markers,states,progress"): 600 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 433 abstract states, cpu 102s
+2001 f0.5: two-changes-in-flight, guided (by "markers,states,progress"): 600 runs (295 forks, 1.7 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 439 abstract states, cpu 150s
+2001 f0.75: first "only voters are elected": run 118, path 2101, via ""
+2001 f0.75: nonvoter-can-lead, guided (by "markers,states,progress"): 121 runs (17 forks, 1.1 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 256 abstract states, cpu 19s
+2001 f0.75: first "the nodes applied the same sequence": run 234, path 2194, via ""
+2001 f0.75: fix-off:config-only-if-stored, guided (by "markers,states,progress"): 256 runs (42 forks, 1.1 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 342 abstract states, cpu 50s
+2001 f0.75: first "every member catches up": run 180, path 2059/@109231:3394868761321421512/@124475:297663346238986973, via "g:largest commit lag\x0029"
+2001 f0.75: two-changes-in-flight, guided (by "markers,states,progress"): 192 runs (34 forks, 1.1 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 331 abstract states, cpu 35s
+3001 f0.5: first "only voters are elected": run 275, path 3275, via ""
+3001 f0.5: nonvoter-can-lead, plain (by "markers,states,progress"): 277 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 350 abstract states, cpu 47s
+3001 f0.5: first "only voters are elected": run 347, path 3049/@5491:6334566547169044172, via "s:d8d7bd1b0d918a50"
+3001 f0.5: nonvoter-can-lead, guided (by "markers,states,progress"): 349 runs (160 forks, 1.3 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 342 abstract states, cpu 76s
+3001 f0.5: first "the members agree on the configuration": run 239, path 3239, via ""
+3001 f0.5: fix-off:config-only-if-stored, plain (by "markers,states,progress"): 242 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 329 abstract states, cpu 36s
+3001 f0.5: first "the members agree on the configuration": run 435, path 3239, via ""
+3001 f0.5: fix-off:config-only-if-stored, guided (by "markers,states,progress"): 438 runs (198 forks, 1.3 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 357 abstract states, cpu 112s
+3001 f0.5: two-changes-in-flight, plain (by "markers,states,progress"): 600 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 434 abstract states, cpu 97s
+3001 f0.5: two-changes-in-flight, guided (by "markers,states,progress"): 600 runs (277 forks, 1.4 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 381 abstract states, cpu 152s
+3001 f0.75: first "only voters are elected": run 361, path 3275, via ""
+3001 f0.75: nonvoter-can-lead, guided (by "markers,states,progress"): 365 runs (86 forks, 1.2 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 369 abstract states, cpu 76s
+3001 f0.75: first "the members agree on the configuration": run 318, path 3239, via ""
+3001 f0.75: fix-off:config-only-if-stored, guided (by "markers,states,progress"): 320 runs (80 forks, 1.1 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 344 abstract states, cpu 63s
+3001 f0.75: two-changes-in-flight, guided (by "markers,states,progress"): 600 runs (141 forks, 1.3 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 404 abstract states, cpu 130s
+== hard
+1 f0.5: first "the cluster recovers": run 898, path 898, via ""
+1 f0.5: fix-off:candidate-check-unless-ahead, plain (by "markers,states,progress"): 902 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 440 abstract states, cpu 141s
+1 f0.5: fix-off:candidate-check-unless-ahead, guided (by "markers,states,progress"): 1000 runs (488 forks, 1.5 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 502 abstract states, cpu 293s
+1 f0.5: first "the cluster recovers": run 898, path 898, via ""
+1 f0.5: fix-off:snapshot-install-rule7, plain (by "markers,states,progress"): 903 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 439 abstract states, cpu 147s
+1 f0.5: fix-off:snapshot-install-rule7, guided (by "markers,states,progress"): 1000 runs (488 forks, 1.6 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 459 abstract states, cpu 244s
+1 f0.5: fix-off:transfer-send-stoppable, plain (by "markers,states,progress"): 1000 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 478 abstract states, cpu 174s
+1 f0.5: fix-off:transfer-send-stoppable, guided (by "markers,states,progress"): 1000 runs (488 forks, 1.7 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 462 abstract states, cpu 217s
+1 f0.5: fix-off:removed-voter-campaigns, plain (by "markers,states,progress"): 1000 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 453 abstract states, cpu 160s
+1 f0.5: first "the cluster recovers": run 739, path 214/@3909:8387262487418161843!/@5149:4911997871201078973, via "g:largest commit lag\x0022"
+1 f0.5: fix-off:removed-voter-campaigns, guided (by "markers,states,progress"): 742 runs (363 forks, 1.5 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 434 abstract states, cpu 204s
+1 f0.5: first "the cluster recovers": run 898, path 898, via ""
+1 f0.5: fix-off:snapshot-read-error-fails, plain (by "markers,states,progress"): 902 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 441 abstract states, cpu 143s
+1 f0.5: fix-off:snapshot-read-error-fails, guided (by "markers,states,progress"): 1000 runs (488 forks, 1.6 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 500 abstract states, cpu 276s
+1 f0.75: fix-off:candidate-check-unless-ahead, guided (by "markers,states,progress"): 1000 runs (247 forks, 1.3 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 467 abstract states, cpu 223s
+1 f0.75: fix-off:snapshot-install-rule7, guided (by "markers,states,progress"): 1000 runs (247 forks, 1.3 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 481 abstract states, cpu 227s
+1 f0.75: fix-off:transfer-send-stoppable, guided (by "markers,states,progress"): 1000 runs (247 forks, 1.5 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 472 abstract states, cpu 199s
+1 f0.75: fix-off:removed-voter-campaigns, guided (by "markers,states,progress"): 1000 runs (247 forks, 1.3 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 462 abstract states, cpu 225s
+1 f0.75: fix-off:snapshot-read-error-fails, guided (by "markers,states,progress"): 1000 runs (247 forks, 1.4 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 446 abstract states, cpu 232s
+9001 f0.5: first "the cluster recovers": run 497, path 9497, via ""
+9001 f0.5: fix-off:candidate-check-unless-ahead, plain (by "markers,states,progress"): 502 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 424 abstract states, cpu 83s
+9001 f0.5: first "the cluster recovers": run 947, path 9497, via ""
+9001 f0.5: fix-off:candidate-check-unless-ahead, guided (by "markers,states,progress"): 947 runs (450 forks, 1.5 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 506 abstract states, cpu 204
+9001 f0.5: fix-off:snapshot-install-rule7, plain (by "markers,states,progress"): 1000 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 468 abstract states, cpu 164s
+9001 f0.5: fix-off:snapshot-install-rule7, guided (by "markers,states,progress"): 1000 runs (478 forks, 1.6 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 510 abstract states, cpu 203s
+9001 f0.5: fix-off:transfer-send-stoppable, plain (by "markers,states,progress"): 1000 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 474 abstract states, cpu 164s
+9001 f0.5: first "the cluster recovers": run 420, path 9069/@1161:7553456438120689973, via "g:largest commit lag\x008"
+9001 f0.5: fix-off:transfer-send-stoppable, guided (by "markers,states,progress"): 424 runs (192 forks, 1.8 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 381 abstract states, cpu 109s
+9001 f0.5: fix-off:removed-voter-campaigns, plain (by "markers,states,progress"): 1000 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 467 abstract states, cpu 170s
+9001 f0.5: fix-off:removed-voter-campaigns, guided (by "markers,states,progress"): 1000 runs (478 forks, 1.5 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 505 abstract states, cpu 231s
+9001 f0.5: fix-off:snapshot-read-error-fails, plain (by "markers,states,progress"): 1000 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 484 abstract states, cpu 166s
+9001 f0.5: fix-off:snapshot-read-error-fails, guided (by "markers,states,progress"): 1000 runs (478 forks, 1.7 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 514 abstract states, cpu 202s
+9001 f0.75: first "the cluster recovers": run 667, path 9497, via ""
+9001 f0.75: fix-off:candidate-check-unless-ahead, guided (by "markers,states,progress"): 672 runs (172 forks, 1.2 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 465 abstract states, cpu 12
+9001 f0.75: fix-off:snapshot-install-rule7, guided (by "markers,states,progress"): 1000 runs (256 forks, 1.3 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 495 abstract states, cpu 206s
+9001 f0.75: fix-off:transfer-send-stoppable, guided (by "markers,states,progress"): 1000 runs (256 forks, 1.6 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 511 abstract states, cpu 240s
+9001 f0.75: fix-off:removed-voter-campaigns, guided (by "markers,states,progress"): 1000 runs (256 forks, 1.4 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 482 abstract states, cpu 204s
+9001 f0.75: fix-off:snapshot-read-error-fails, guided (by "markers,states,progress"): 1000 runs (256 forks, 1.5 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 501 abstract states, cpu 218s

@@ -1,0 +1,7 @@
+    dst_phase4_forks_test.go:122: every member catches up                                      fresh  15/1000 (1.5%); forks failing the same way: 25%: 8/25 50%: 25/25 75%: 25/25 90%: 25/25
+    dst_phase4_forks_test.go:122: other: goroutine nN/nN.main#N panicked: log not found        fresh   1/1000 (0.1%); forks failing the same way: 25%: 1/5 50%: 0/5 75%: 0/5 90%: 0/5
+    dst_phase4_forks_test.go:122: other: the run didn't finish within NNmN of simulated time   fresh   1/1000 (0.1%); forks failing the same way: 25%: 5/5 50%: 5/5 75%: 5/5 90%: 5/5
+    dst_phase4_forks_test.go:122: terms never go back                                          fresh  20/1000 (2.0%); forks failing the same way: 25%: 5/25 50%: 4/25 75%: 9/25 90%: 8/25
+    dst_phase4_forks_test.go:122: the cluster recovers                                         fresh   1/1000 (0.1%); forks failing the same way: 25%: 5/5 50%: 5/5 75%: 5/5 90%: 5/5
+    dst_phase4_forks_test.go:122: the members agree on the configuration                       fresh   3/1000 (0.3%); forks failing the same way: 25%: 5/15 50%: 14/15 75%: 15/15 90%: 15/15
+ok  	github.com/hashicorp/raft	135.119s

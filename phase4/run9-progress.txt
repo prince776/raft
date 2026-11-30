@@ -1,0 +1,42 @@
+== seed 1 by progress
+    dst_phase4_test.go:95:     forks came from 54 roots; the most forked root had 217
+    dst_phase4_test.go:126: A (upstream raft), guided (by "progress"): 2000 runs (981 forks, 1.8 forks deep), 171 failing (2 inconclusive apart), 6 distinct, 514 abstract
+    dst_phase4_test.go:141:     distinct kinds: 2 by run 250, 3 by run 500, 5 by run 1000, 6 by run 2000
+    dst_phase4_test.go:143:     run   54 first,  41 runs: terms never go back
+    dst_phase4_test.go:143:     run  222 first,  28 runs: every member catches up
+    dst_phase4_test.go:143:     run  297 first,   6 runs: the members agree on the configuration
+    dst_phase4_test.go:143:     run  549 first,  94 runs: the cluster recovers
+    dst_phase4_test.go:143:     run  875 first,   1 runs: other: goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:143:     run 1081 first,   1 runs: other: the run didn't finish within NNmN of simulated time
+ok  	github.com/hashicorp/raft	260.528s
+== seed 1 by states,progress
+    dst_phase4_test.go:95:     forks came from 143 roots; the most forked root had 94
+    dst_phase4_test.go:126: A (upstream raft), guided (by "states,progress"): 2000 runs (981 forks, 1.7 forks deep), 92 failing (1 inconclusive apart), 6 distinct, 557 ab
+    dst_phase4_test.go:141:     distinct kinds: 1 by run 250, 2 by run 500, 4 by run 1000, 6 by run 2000
+    dst_phase4_test.go:143:     run   66 first,  43 runs: terms never go back
+    dst_phase4_test.go:143:     run  339 first,  30 runs: every member catches up
+    dst_phase4_test.go:143:     run  549 first,   9 runs: the cluster recovers
+    dst_phase4_test.go:143:     run  875 first,   3 runs: other: goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:143:     run 1081 first,   1 runs: other: the run didn't finish within NNmN of simulated time
+    dst_phase4_test.go:143:     run 1481 first,   6 runs: the members agree on the configuration
+ok  	github.com/hashicorp/raft	273.440s
+== seed 1001 by progress
+    dst_phase4_test.go:95:     forks came from 46 roots; the most forked root had 138
+    dst_phase4_test.go:126: A (upstream raft), guided (by "progress"): 2000 runs (989 forks, 1.5 forks deep), 352 failing (0 inconclusive apart), 5 distinct, 524 abstract
+    dst_phase4_test.go:141:     distinct kinds: 3 by run 250, 5 by run 500, 5 by run 1000, 5 by run 2000
+    dst_phase4_test.go:143:     run    2 first, 117 runs: terms never go back
+    dst_phase4_test.go:143:     run   48 first,   4 runs: other: goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:143:     run  215 first,  34 runs: every member catches up
+    dst_phase4_test.go:143:     run  266 first,   6 runs: the members agree on the configuration
+    dst_phase4_test.go:143:     run  425 first, 191 runs: the cluster recovers
+ok  	github.com/hashicorp/raft	323.312s
+== seed 1001 by states,progress
+    dst_phase4_test.go:95:     forks came from 131 roots; the most forked root had 200
+    dst_phase4_test.go:126: A (upstream raft), guided (by "states,progress"): 2000 runs (989 forks, 1.8 forks deep), 234 failing (0 inconclusive apart), 5 distinct, 563 a
+    dst_phase4_test.go:141:     distinct kinds: 2 by run 250, 4 by run 500, 5 by run 1000, 5 by run 2000
+    dst_phase4_test.go:143:     run    2 first,  62 runs: terms never go back
+    dst_phase4_test.go:143:     run  215 first,  20 runs: every member catches up
+    dst_phase4_test.go:143:     run  266 first,   8 runs: the members agree on the configuration
+    dst_phase4_test.go:143:     run  425 first, 141 runs: the cluster recovers
+    dst_phase4_test.go:143:     run  730 first,   3 runs: other: goroutine nN/nN.main#N panicked: log not found
+ok  	github.com/hashicorp/raft	253.609s

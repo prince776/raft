@@ -1,0 +1,60 @@
+== first seed 1
+    dst_phase4_test.go:120: A (upstream raft), plain (by "states"): 2000 runs (0 forks, 0.0 forks deep), 87 failing (1 inconclusive apart), 9 distinct, 531 abstract state
+    dst_phase4_test.go:135:     distinct kinds: 2 by run 250, 4 by run 500, 6 by run 1000, 9 by run 2000
+    dst_phase4_test.go:137:     run   94 first,  48 runs: terms never go back | invariant "terms never go back" broken: nN's term went back from N to N
+    dst_phase4_test.go:137:     run  179 first,  24 runs: every member catches up | final check "every member catches up" failed: N after the faults ended, [nN] haven't a
+    dst_phase4_test.go:137:     run  295 first,   3 runs: the cluster recovers | final check "the cluster recovers" failed: no leader N after the faults ended:
+    dst_phase4_test.go:137:     run  462 first,   1 runs: other: goroutine n8/n8.main#335 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:137:     run  576 first,   1 runs: other: the run didn't finish within 1h0m20s of simulated  | the run didn't finish within NNmN of simulated time
+    dst_phase4_test.go:137:     run  780 first,   7 runs: the members agree on the configuration | final check "the members agree on the configuration" failed: nN's commi
+    dst_phase4_test.go:137:     run 1185 first,   1 runs: the members agree on the configuration | final check "the members agree on the configuration" failed: nN's commi
+    dst_phase4_test.go:137:     run 1372 first,   1 runs: other: goroutine n9/n9.main#902 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:137:     run 1448 first,   1 runs: other: goroutine n1/n1.main#406 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:95:     forks came from 209 roots; the most forked root had 15
+    dst_phase4_test.go:120: A (upstream raft), guided (by "states"): 2000 runs (956 forks, 1.4 forks deep), 117 failing (1 inconclusive apart), 9 distinct, 615 abstract s
+    dst_phase4_test.go:135:     distinct kinds: 4 by run 250, 4 by run 500, 7 by run 1000, 9 by run 2000
+    dst_phase4_test.go:137:     run   50 first,  41 runs: every member catches up | final check "every member catches up" failed: N after the faults ended, [nN] haven't a
+    dst_phase4_test.go:137:     run   74 first,   1 runs: every member catches up | final check "every member catches up" failed: N after the faults ended, [nN nN] haven'
+    dst_phase4_test.go:137:     run   93 first,  53 runs: terms never go back | invariant "terms never go back" broken: nN's term went back from N to N
+    dst_phase4_test.go:137:     run  138 first,  17 runs: the members agree on the configuration | final check "the members agree on the configuration" failed: nN's commi
+    dst_phase4_test.go:137:     run  525 first,   1 runs: the cluster recovers | final check "the cluster recovers" failed: no leader N after the faults ended:
+    dst_phase4_test.go:137:     run  865 first,   1 runs: other: goroutine n8/n8.main#335 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:137:     run  980 first,   1 runs: other: goroutine n2/n2.main#543 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:137:     run 1080 first,   1 runs: other: the run didn't finish within 1h0m20s of simulated  | the run didn't finish within NNmN of simulated time
+    dst_phase4_test.go:137:     run 1092 first,   1 runs: other: goroutine n3/n3.main#571 panicked | goroutine nN/nN.main#N panicked: log not found
+ok  	github.com/hashicorp/raft	307.426s
+== first seed 1001
+    dst_phase4_test.go:120: A (upstream raft), plain (by "states"): 2000 runs (0 forks, 0.0 forks deep), 108 failing (0 inconclusive apart), 17 distinct, 533 abstract sta
+    dst_phase4_test.go:135:     distinct kinds: 5 by run 250, 7 by run 500, 7 by run 1000, 17 by run 2000
+    dst_phase4_test.go:137:     run    2 first,  58 runs: terms never go back | invariant "terms never go back" broken: nN's term went back from N to N
+    dst_phase4_test.go:137:     run  127 first,  21 runs: every member catches up | final check "every member catches up" failed: N after the faults ended, [nN] haven't a
+    dst_phase4_test.go:137:     run  152 first,   6 runs: the members agree on the configuration | final check "the members agree on the configuration" failed: nN's commi
+    dst_phase4_test.go:137:     run  185 first,   1 runs: the members agree on the configuration | final check "the members agree on the configuration" failed: nN's commi
+    dst_phase4_test.go:137:     run  221 first,   7 runs: the cluster recovers | final check "the cluster recovers" failed: no leader N after the faults ended:
+    dst_phase4_test.go:137:     run  372 first,   1 runs: other: goroutine n9/n9.main#902 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:137:     run  448 first,   1 runs: other: goroutine n1/n1.main#406 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:137:     run 1074 first,   4 runs: the cluster recovers | final check "the cluster recovers" failed: the probe write through nN failed: leadership 
+    dst_phase4_test.go:137:     run 1119 first,   1 runs: other: goroutine n2/n2.main#451 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:137:     run 1149 first,   1 runs: every member catches up | final check "every member catches up" failed: N after the faults ended, [nN nN] haven'
+    dst_phase4_test.go:137:     run 1215 first,   1 runs: other: goroutine n9/n9.main#1275 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:137:     run 1216 first,   1 runs: other: goroutine n5/n5.main#625 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:137:     run 1376 first,   1 runs: other: goroutine n1/n1.main#521 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:137:     run 1498 first,   1 runs: other: goroutine n0/n0.main#662 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:137:     run 1739 first,   1 runs: other: the run didn't finish within 1h0m20s of simulated  | the run didn't finish within NNmN of simulated time
+    dst_phase4_test.go:137:     run 1873 first,   1 runs: only voters are elected | invariant "only voters are elected" broken: nN leads term N but isn't a voter in its c
+    dst_phase4_test.go:137:     run 1934 first,   1 runs: other: goroutine n1/raft.(*raftState).goFunc.func1#39 pan | goroutine nN/raft.(*raftState).goFunc.funcN#N panick
+    dst_phase4_test.go:95:     forks came from 221 roots; the most forked root had 13
+    dst_phase4_test.go:120: A (upstream raft), guided (by "states"): 2000 runs (1003 forks, 1.4 forks deep), 105 failing (0 inconclusive apart), 11 distinct, 592 abstract
+    dst_phase4_test.go:135:     distinct kinds: 5 by run 250, 7 by run 500, 9 by run 1000, 11 by run 2000
+    dst_phase4_test.go:137:     run    2 first,  61 runs: terms never go back | invariant "terms never go back" broken: nN's term went back from N to N
+    dst_phase4_test.go:137:     run   42 first,   1 runs: other: goroutine n0/n0.main#336 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:137:     run   55 first,   1 runs: other: goroutine n2/n2.main#522 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:137:     run  157 first,  12 runs: the members agree on the configuration | final check "the members agree on the configuration" failed: nN's commi
+    dst_phase4_test.go:137:     run  237 first,  23 runs: every member catches up | final check "every member catches up" failed: N after the faults ended, [nN] haven't a
+    dst_phase4_test.go:137:     run  350 first,   1 runs: the members agree on the configuration | final check "the members agree on the configuration" failed: nN's commi
+    dst_phase4_test.go:137:     run  424 first,   2 runs: the cluster recovers | final check "the cluster recovers" failed: no leader N after the faults ended:
+    dst_phase4_test.go:137:     run  732 first,   1 runs: other: goroutine n9/n9.main#902 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:137:     run  887 first,   1 runs: other: goroutine n1/n1.main#406 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:137:     run 1210 first,   1 runs: other: goroutine n4/n4.main#1471 panicked | goroutine nN/nN.main#N panicked: log not found
+    dst_phase4_test.go:137:     run 1322 first,   1 runs: every member catches up | final check "every member catches up" failed: N after the faults ended, [nN nN] haven'
+ok  	github.com/hashicorp/raft	389.660s

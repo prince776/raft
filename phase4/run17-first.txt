@@ -1,0 +1,45 @@
+1: first "only voters are elected": run 7, path 7, via ""
+1: nonvoter-can-lead, plain (by "markers,states,progress"): 17 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 150 abstract states, cpu 4s
+1: first "only voters are elected": run 7, path 7, via ""
+1: nonvoter-can-lead, guided (by "markers,states,progress"): 18 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 158 abstract states, cpu 4s
+1001: first "only voters are elected": run 123, path 1123, via ""
+1001: nonvoter-can-lead, plain (by "markers,states,progress"): 125 runs (0 forks, 0.0 forks deep), 2 failing (0 inconclusive apart), 1 distinct, 284 abstract states, cpu 25s
+1001: first "only voters are elected": run 201, path 1123, via ""
+1001: nonvoter-can-lead, guided (by "markers,states,progress"): 202 runs (78 forks, 1.3 forks deep), 2 failing (0 inconclusive apart), 1 distinct, 339 abstract states, cpu 77s
+2001: first "only voters are elected": run 14, path 2014, via ""
+2001: nonvoter-can-lead, plain (by "markers,states,progress"): 19 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 140 abstract states, cpu 3s
+2001: first "only voters are elected": run 14, path 2014, via ""
+2001: nonvoter-can-lead, guided (by "markers,states,progress"): 17 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 127 abstract states, cpu 2s
+3001: first "only voters are elected": run 48, path 3048, via ""
+3001: nonvoter-can-lead, plain (by "markers,states,progress"): 51 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 176 abstract states, cpu 8s
+3001: first "only voters are elected": run 59, path 3048, via ""
+3001: nonvoter-can-lead, guided (by "markers,states,progress"): 61 runs (13 forks, 1.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 182 abstract states, cpu 11s
+1: first "the members agree on the configuration": run 215, path 215, via ""
+1: fix-off:config-only-if-stored, plain (by "markers,states,progress"): 253 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 347 abstract states, cpu 47s
+1: first "the members agree on the configuration": run 405, path 215, via ""
+1: fix-off:config-only-if-stored, guided (by "markers,states,progress"): 416 runs (197 forks, 1.5 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 402 abstract states, cpu 108s
+1001: first "the members agree on the configuration": run 420, path 1420, via ""
+1001: fix-off:config-only-if-stored, plain (by "markers,states,progress"): 422 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 406 abstract states, cpu 77s
+1001: first "only voters are elected": run 99, path 1064/@3554:3522468733090211382!, via "g:term spread\x004"
+1001: fix-off:config-only-if-stored, guided (by "markers,states,progress"): 100 runs (35 forks, 1.1 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 279 abstract states, cpu 40s
+2001: first "the members agree on the configuration": run 75, path 2075, via ""
+2001: fix-off:config-only-if-stored, plain (by "markers,states,progress"): 81 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 252 abstract states, cpu 13s
+2001: first "the members agree on the configuration": run 133, path 2075, via ""
+2001: fix-off:config-only-if-stored, guided (by "markers,states,progress"): 136 runs (60 forks, 1.2 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 286 abstract states, cpu 24s
+3001: first "the members agree on the configuration": run 84, path 3084, via ""
+3001: fix-off:config-only-if-stored, plain (by "markers,states,progress"): 96 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 240 abstract states, cpu 15s
+3001: first "the members agree on the configuration": run 142, path 3084, via ""
+3001: fix-off:config-only-if-stored, guided (by "markers,states,progress"): 149 runs (60 forks, 1.2 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 279 abstract states, cpu 32s
+1: first "the cluster recovers": run 246, path 246, via ""
+1: two-changes-in-flight, plain (by "markers,states,progress"): 285 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 376 abstract states, cpu 53s
+1: first "the cluster recovers": run 479, path 246, via ""
+1: two-changes-in-flight, guided (by "markers,states,progress"): 480 runs (234 forks, 1.4 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 416 abstract states, cpu 119s
+1001: first "the members agree on the configuration": run 169, path 1169, via ""
+1001: two-changes-in-flight, plain (by "markers,states,progress"): 185 runs (0 forks, 0.0 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 333 abstract states, cpu 34s
+1001: first "the members agree on the configuration": run 292, path 1169, via ""
+1001: two-changes-in-flight, guided (by "markers,states,progress"): 298 runs (126 forks, 1.3 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 382 abstract states, cpu 111s
+2001: two-changes-in-flight, plain (by "markers,states,progress"): 600 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 420 abstract states, cpu 99s
+2001: two-changes-in-flight, guided (by "markers,states,progress"): 600 runs (295 forks, 1.4 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 408 abstract states, cpu 146s
+3001: two-changes-in-flight, plain (by "markers,states,progress"): 600 runs (0 forks, 0.0 forks deep), 0 failing (0 inconclusive apart), 0 distinct, 444 abstract states, cpu 104s
+3001: first "leaders hold every committed entry": run 244, path 3052/@6074:6630525852626636181!, via "g:largest commit lag\x0016"
+3001: two-changes-in-flight, guided (by "markers,states,progress"): 246 runs (110 forks, 1.4 forks deep), 1 failing (0 inconclusive apart), 1 distinct, 345 abstract states, cpu 50s
