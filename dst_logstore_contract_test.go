@@ -197,7 +197,11 @@ func TestDSTLogStoreContract(t *testing.T) {
 	// Kills too: a failed write's bytes stay in the page cache, which a
 	// restarted process reads (fsyncgate's other half).
 	withErrors.Faults = withErrors.Faults.Enable("disk.full", "disk.errors")
-	withErrors.Faults = withErrors.Faults.Enable("process.kill", "points.latency")
+	if withErrors.Faults.Enables("host.power-loss") {
+		withErrors.Faults = withErrors.Faults.Off("host.power-loss").Enable("host.crash", "points.latency")
+	} else {
+		withErrors.Faults = withErrors.Faults.Enable("process.kill", "points.latency")
+	}
 	dsttest.Run(t, withErrors, func(h *dsttest.Harness) {
 		storeContract(h, dstScenario{})
 		h.Expect("a store call failed on the disk")

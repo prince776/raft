@@ -180,7 +180,11 @@ func TestDSTSnapshotStoreContract(t *testing.T) {
 	// Kills too: a failed write's bytes stay in the page cache, which a
 	// restarted process reads.
 	withErrors.Faults = withErrors.Faults.Enable("disk.full", "disk.errors")
-	withErrors.Faults = withErrors.Faults.Enable("process.kill", "points.latency")
+	if withErrors.Faults.Enables("host.power-loss") {
+		withErrors.Faults = withErrors.Faults.Off("host.power-loss").Enable("host.crash", "points.latency")
+	} else {
+		withErrors.Faults = withErrors.Faults.Enable("process.kill", "points.latency")
+	}
 	dsttest.Run(t, withErrors, func(h *dsttest.Harness) {
 		snapStoreContract(h, 1, false)
 		h.Expect("a snapshot call failed on the disk")

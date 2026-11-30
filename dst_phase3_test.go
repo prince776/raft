@@ -76,7 +76,7 @@ func phase3Setup(h *dsttest.Harness) {
 var phase3Faults = func() fault.Mix {
 	f := dsttest.AllFaults
 	f = f.Enable("host.lose")
-	f = f.Enable("process.kill", "points.latency")
+	f = f.Off("host.power-loss").Enable("host.crash", "points.latency")
 	return f
 }()
 
